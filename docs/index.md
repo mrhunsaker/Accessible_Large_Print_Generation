@@ -42,3 +42,10 @@ For accessible document production, inspect the resulting ODT in LibreOffice and
 Use the repository's smoke tests and documented verification steps when changing filters or macros. Keep regression fixtures for formatting behavior, and document any uncertainty rather than introducing unsupported translation codes or formatting assumptions.
 
 The [repository README](https://github.com/mrhunsaker/LargePrintText_LuaSystem/blob/main/README.md) is the complete command reference and should be consulted for current installation and usage details.
+
+## Detailed technical references
+
+- [Command map](COMMAND_MAP.md)
+- [Findings, reconstructed behavior, and known gaps](FINDINGS.md)
+- [LibreOffice macro source](https://github.com/mrhunsaker/LargePrintText_LuaSystem/tree/master/lo-macros/vistatype)
+- [Pandoc Lua filters](https://github.com/mrhunsaker/LargePrintText_LuaSystem/tree/master/pandoc/filters)
