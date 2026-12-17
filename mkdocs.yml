@@ -1,0 +1,6 @@
+site_name: LargePrintText_LuaSystem
+site_description: Initial project documentation.
+repo_url: https://github.com/mrhunsaker/LargePrintText_LuaSystem
+
+theme:
+  name: catppuccin
