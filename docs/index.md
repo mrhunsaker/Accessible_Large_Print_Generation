@@ -9,7 +9,7 @@ This is a reconstruction of documented behavior, not a line-by-line VBA translat
 
 *Project status: in progress.*
 
-[Source repository](https://github.com/mrhunsaker/LargePrintText_LuaSystem) · [Detailed README](https://github.com/mrhunsaker/LargePrintText_LuaSystem/blob/main/README.md)
+[Source repository](https://github.com/mrhunsaker/LargePrintText_LuaSystem) · [Detailed README](https://github.com/mrhunsaker/LargePrintText_LuaSystem/blob/master/README.md)
 
 ## Which component should I use?
 
@@ -18,6 +18,10 @@ This is a reconstruction of documented behavior, not a line-by-line VBA translat
 | Convert DOCX or Markdown to a styled ODT in a repeatable batch process | Pandoc pipeline |
 | Apply formatting commands interactively to the current Writer document or selection | LibreOffice macro package |
 | Inspect the reference styles and page geometry | `reference-doc/` |
+
+## End-to-end examples
+
+- [Pandoc and LibreOffice workflows](end-to-end-workflows.md) — full conversion command, filter order, output review, macro installation, and UNO scripting example.
 
 ## Pandoc conversion pipeline
 
@@ -40,8 +44,6 @@ For accessible document production, inspect the resulting ODT in LibreOffice and
 ## Development and testing
 
 Use the repository's smoke tests and documented verification steps when changing filters or macros. Keep regression fixtures for formatting behavior, and document any uncertainty rather than introducing unsupported translation codes or formatting assumptions.
-
-The [repository README](https://github.com/mrhunsaker/LargePrintText_LuaSystem/blob/main/README.md) is the complete command reference and should be consulted for current installation and usage details.
 
 ## Detailed technical references
 
