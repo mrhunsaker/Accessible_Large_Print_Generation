@@ -7,7 +7,7 @@ An open-source reconstruction of the VistaType LP / BANA Braille Template macro 
 
 This is a reconstruction of documented behavior, not a line-by-line VBA translation. The original macro source could not be reliably recovered; known gaps and implementation decisions are explicitly documented in the repository.
 
-<badge>Project in progress</badge>
+*Project status: in progress.*
 
 [Source repository](https://github.com/mrhunsaker/LargePrintText_LuaSystem) · [Detailed README](https://github.com/mrhunsaker/LargePrintText_LuaSystem/blob/main/README.md)
 
