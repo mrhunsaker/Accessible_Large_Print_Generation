@@ -1,7 +1,7 @@
 [project]
-name = "large-print-text"
-version = "0.1.0"
-description = "Pandoc and Lua tools for accessible large-print documents"
+name = "large-print-text-generator"
+version = "2026.12.18"
+description = "Pandoc and Lua tools for generating accessible large-print documents"
 readme = "README.md"
 requires-python = ">=3.10,<4"
 dependencies = [
