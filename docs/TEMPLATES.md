@@ -109,10 +109,15 @@ separate from the footer’s physical page number.
 
 These templates provide a consistent starting point, not a certified
 line-by-line reconstruction of every VistaType `.dotx`/`.dotm` setting. The
-original template files and sample output are not present in this repository,
-so exact parity must be checked against those files when they become
-available. Review heading navigation, alternative text, table headers, reading
-order, contrast, and print output with the appropriate accessibility expert.
+uploaded `LargePrintTemplate.dotx` and `LPandBRL.dotm` are now present under
+`reference-doc/`; the DOTX supplies the large-print style/geometry reference,
+while the DOTM is macro/source evidence rather than a drop-in reference because
+its own style catalog is minimal and its margins differ. The upstream
+[`jerrywhittaker/vistatype-lp`](https://github.com/jerrywhittaker/vistatype-lp)
+repository also provides full VBA source at commit `63e142d9` for behavioral
+comparison. Exact parity still requires the appropriate BANA assets and review
+of heading navigation, alternative text, table headers, reading order,
+contrast, print output, and upstream license/provenance.
 
 See [the accessibility guide](ACCESSIBILITY.md) for the manual review checklist
 and [the pipeline diagrams](pipelines.md#editable-template-pipeline) for the

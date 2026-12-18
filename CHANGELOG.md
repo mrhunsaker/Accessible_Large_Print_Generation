@@ -26,6 +26,9 @@ here until a release is prepared.
   footer page numbers, and pink print-reference-page formatting.
 - LuaLaTeX-ready Pandoc templates and a CI compile check, plus template
   regression tests and GUI template/font controls and LaTeX downloads.
+- Added `implementation_plan.json`, a source-cited VistaType/BANA gap plan
+  covering the uploaded Word assets, the upstream full-source repository, and
+  license/provenance review.
 - Contributing, security-policy, changelog, code-style, GUI, and accessibility
   guidance.
 
