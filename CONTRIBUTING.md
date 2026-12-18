@@ -9,7 +9,8 @@ Requirements:
 
 - Python 3.10+ for the local GUI and its tests (CI uses Python 3.12; see
   `pyproject.toml` for the declared version range)
-- Pandoc 2.19 or newer with Lua support
+- [Pandoc 3.15 or newer](https://pandoc.org/install.html) with Lua support;
+  CI installs the official Pandoc 3.15 binary
 - NiceGUI 3.19.0 from `pyproject.toml` and `uv.lock`
 - A POSIX shell for the Pandoc smoke-test script
 

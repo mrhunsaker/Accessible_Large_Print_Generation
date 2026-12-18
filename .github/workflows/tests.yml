@@ -36,10 +36,21 @@ jobs:
           python-version: "3.12"
       - name: Set up uv
         uses: astral-sh/setup-uv@v10.4.2
-      - name: Install Pandoc
+      - name: Install Pandoc 3.15
+        env:
+          PANDOC_VERSION: "3.15"
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends pandoc
+          set -euo pipefail
+          case "$(uname -m)" in
+            x86_64|amd64) asset="pandoc-${PANDOC_VERSION}-linux-amd64.tar.gz" ;;
+            aarch64|arm64) asset="pandoc-${PANDOC_VERSION}-linux-arm64.tar.gz" ;;
+            *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+          esac
+          curl -L --fail --retry 3 "https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/${asset}" -o "$RUNNER_TEMP/pandoc.tar.gz"
+          mkdir -p "$RUNNER_TEMP/pandoc"
+          tar -xzf "$RUNNER_TEMP/pandoc.tar.gz" -C "$RUNNER_TEMP/pandoc" --strip-components=1
+          echo "$RUNNER_TEMP/pandoc/bin" >> "$GITHUB_PATH"
+          pandoc --version
       - name: Install GUI dependencies
         run: uv sync --locked
       - name: Run Pandoc smoke tests

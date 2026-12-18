@@ -3,7 +3,7 @@
 [![Tests](https://img.shields.io/github/actions/workflow/status/mrhunsaker/LargePrintText_LuaSystem/tests.yml?branch=master&label=tests)](https://github.com/mrhunsaker/LargePrintText_LuaSystem/actions/workflows/tests.yml)
 [![Documentation](https://img.shields.io/github/actions/workflow/status/mrhunsaker/LargePrintText_LuaSystem/docs.yml?branch=master&label=docs)](https://github.com/mrhunsaker/LargePrintText_LuaSystem/actions/workflows/docs.yml)
 [![Docs: Zensical + Catppuccin](https://img.shields.io/badge/Docs-Zensical%20%2B%20Catppuccin-CBA6F7?logo=materialformkdocs&logoColor=white)](https://mrhunsaker.github.io/LargePrintText_LuaSystem/)
-[![Pandoc](https://img.shields.io/badge/Pandoc-%E2%89%A5%202.19-2E8B57)](https://pandoc.org/)
+[![Pandoc](https://img.shields.io/github/v/release/jgm/pandoc?label=Pandoc&color=2E8B57)](https://github.com/jgm/pandoc/releases/latest)
 [![Lua filters](https://img.shields.io/badge/Lua-Pandoc%20filters-2C2D72)](https://pandoc.org/lua-filters/)
 [![NiceGUI](https://img.shields.io/badge/NiceGUI-3.19.0-1E66F5)](https://nicegui.io/)
 [![Catppuccin Latte](https://img.shields.io/badge/Catppuccin-Latte-8839EF)](https://catppuccin.com/)
@@ -27,8 +27,8 @@ Lua modules under `pandoc/`.
 
 ## Requirements
 
-- Pandoc 2.19 or newer with Lua filter support (`pandoc --version` should
-  include `+lua`).
+- [Pandoc 3.15 or newer](https://pandoc.org/install.html) with Lua filter
+  support (`pandoc --version` should include `+lua`). CI installs Pandoc 3.15.
 - `reference-doc/LargePrintTemplate-reference.odt`, which is checked in and
   does not need to be rebuilt for normal use.
 - Python 3.10+ for the optional local GUI and its tests (CI uses Python 3.12;

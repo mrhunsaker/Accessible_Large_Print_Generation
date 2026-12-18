@@ -6,7 +6,7 @@ upload content to a third party and does not start a public service.
 
 ## Start the application
 
-From the repository root, with Python 3.10+, Pandoc, and [uv](https://docs.astral.sh/uv/):
+From the repository root, with Python 3.10+, [Pandoc 3.15 or newer](https://pandoc.org/install.html), and [uv](https://docs.astral.sh/uv/):
 
 ```sh
 uv sync --locked

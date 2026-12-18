@@ -25,6 +25,8 @@ here until a release is prepared.
 
 ### Changed
 
+- Required and tested Pandoc 3.15 in CI and refreshed the README badges and
+  dependency documentation for the uv-managed NiceGUI 3.19.0 setup.
 - Migrated Python dependency management to uv with `pyproject.toml` and
   `uv.lock`, configured Dependabot for uv, updated NiceGUI to 3.12.0, and raised
   the GUI Python requirement to 3.10+.
