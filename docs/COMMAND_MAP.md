@@ -65,6 +65,13 @@ processor document or interactive UI rather than on Pandoc's AST.
 | `DN_Add_PgNo_Tags_To_DAISY_or_NIMAS` | `pandoc/lua/dn_tools.lua` → `add_pg_tags_to_xml`. |
 | `DN_Remove_Para_Formatting_From_Text_Files` | `pandoc/lua/dn_tools.lua` → `fix_text_file_paragraphs`. |
 
+## GUI integration
+
+The [Large Print Studio guide](GUI.md) maps the current filters to an
+accessible local interface. GUI options are validated by `gui/app.py` and are
+passed to filters only through explicit, allowlisted settings. Operations that
+require a live document remain outside the GUI pipeline.
+
 ## AST limitations
 
 Drop caps, text frames, inline image confirmation, live paragraph properties,

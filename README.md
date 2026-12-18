@@ -1,5 +1,13 @@
 # Large Print Text — Pandoc and Lua
 
+[![Tests](https://img.shields.io/github/actions/workflow/status/mrhunsaker/LargePrintText_LuaSystem/tests.yml?branch=master&label=tests)](https://github.com/mrhunsaker/LargePrintText_LuaSystem/actions)
+[![Documentation](https://img.shields.io/github/actions/workflow/status/mrhunsaker/LargePrintText_LuaSystem/docs.yml?branch=master&label=docs)](https://github.com/mrhunsaker/LargePrintText_LuaSystem/actions)
+[![Pandoc](https://img.shields.io/badge/Pandoc-%E2%89%A5%202.19-2E8B57)](https://pandoc.org/)
+[![Lua filters](https://img.shields.io/badge/Lua-Pandoc%20filters-2C2D72)](https://pandoc.org/lua-filters/)
+[![Issues](https://img.shields.io/github/issues/mrhunsaker/LargePrintText_LuaSystem)](https://github.com/mrhunsaker/LargePrintText_LuaSystem/issues)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-2E8B57)](https://github.com/mrhunsaker/LargePrintText_LuaSystem/pulls)
+[![Last commit](https://img.shields.io/github/last-commit/mrhunsaker/LargePrintText_LuaSystem)](https://github.com/mrhunsaker/LargePrintText_LuaSystem/commits/master)
+
 A Pandoc-based pipeline for producing accessible large-print documents. The
 project uses Lua filters to normalize source text and a checked-in reference
 document to carry the large-print fonts, spacing, page geometry, and
@@ -15,9 +23,25 @@ Lua modules under `pandoc/`.
   include `+lua`).
 - `reference-doc/LargePrintTemplate-reference.odt`, which is checked in and
   does not need to be rebuilt for normal use.
+- Python 3.9+ only for the optional local GUI and its tests.
 
-No Python package, word-processor macro runtime, or Microsoft Word is needed
-by the conversion pipeline.
+No third-party Python package, word-processor macro runtime, or Microsoft Word
+is needed by the conversion pipeline or GUI.
+
+## Local accessible GUI
+
+Start the loopback-only Large Print Studio application:
+
+```sh
+python3 gui/app.py
+```
+
+Open the address printed by the command, normally
+`http://127.0.0.1:8765/`. The GUI provides Markdown input, fourteen filter
+checkboxes, seven dropdowns, four preview modes, isolated filter impact,
+downloads, and Lua utility tools. It uses no third-party Python packages and
+refuses non-loopback bind addresses. See [the GUI guide](docs/GUI.md) and
+[security policy](SECURITY.md).
 
 ## Convert a document
 
@@ -54,7 +78,7 @@ Filter order matters:
 |---|---|
 | `lp-fix-common-file-errors.lua` | Collapse dash runs and repeated spaces, remove spaces around dashes, convert digit/quote primes, flatten small caps, and trim paragraph-edge spaces. |
 | `lp-delete-multiple-paragraph-marks.lua` | Collapse consecutive empty paragraphs to one. |
-| `lp-horizontal-list-to-vertical.lua` | Convert ordered horizontal lists with at least three markers into vertical paragraphs. |
+| `lp-horizontal-list-to-vertical.lua` | Convert ordered horizontal lists with at least three markers in auto mode; explicit ordered, spaced, and tabbed modes are available to callers. |
 | `lp-tag-reference-page-numbers.lua` | Tag standalone Arabic, lettered, range, and Roman-numeral page references with `$pg`. |
 | `lp-format-tagged-page-numbers.lua` | Remove `$pg` and apply the `Print Pg Num` custom style. |
 | `sh-apply-title-case.lua` | Apply the documented title-casing rules to paragraphs. |
@@ -65,7 +89,7 @@ Filter order matters:
 | `dx-format-spelling-list.lua` | Duplicate each non-empty spelling-list entry with two spaces between copies. |
 | `dx-tag-reference-page-numbers.lua` | Tag page references with the DBT continuation and letter-sign codes. Set `LP_TRANSLATION=EBAE` for EBAE roman-numeral handling; the default is UEB. |
 | `dx-format-tagged-page-numbers.lua` | Remove `$pg` and apply the `BANA Braille Template Reference Page Number` custom style. |
-| `lp-format-exercise-levels.lua` | Apply `List`/`List 2` custom styles and expand fill-in tabs or single underscores. |
+| `lp-format-exercise-levels.lua` | Apply `List`/`List 2` custom styles and expand fill-in tabs or single underscores; the GUI can set the fill-in length from 1 to 21. |
 
 Filters that replace paragraph contents intentionally produce plain text
 paragraphs. Apply them before filters that need the original inline structure,
@@ -111,13 +135,14 @@ this limitation in [docs/COMMAND_MAP.md](docs/COMMAND_MAP.md).
 
 ## Tests
 
-Run the Pandoc-only smoke tests from the repository root:
+Run the Pandoc and GUI test suites from the repository root:
 
 ```sh
 bash pandoc/test/smoke_test.sh
+python3 -m unittest discover -s gui/tests -v
 ```
 
-The test script checks representative text, list, page-number, math, fraction,
+The Pandoc test script checks representative text, list, page-number, math, fraction,
 spelling-list, and exercise transformations. It does not certify braille
 translation or every source format; review production documents with the
 appropriate accessibility or braille expert.
@@ -125,9 +150,15 @@ appropriate accessibility or braille expert.
 ## Documentation
 
 - [Project overview](docs/index.md)
+- [Local GUI guide](docs/GUI.md)
+- [Accessibility guide](docs/ACCESSIBILITY.md)
 - [End-to-end workflows](docs/end-to-end-workflows.md)
 - [Command map](docs/COMMAND_MAP.md)
 - [Source findings and limitations](docs/FINDINGS.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Changelog](CHANGELOG.md)
+- [Code style](CODE_STYLE.md)
 
 ## Known limitations and unfinished work
 
@@ -172,7 +203,8 @@ transcription accessibility.
 
 ## Contributing
 
-Issues and PRs are welcome, especially improvements to the Lua filters,
-regression fixtures, and documentation of source-format limitations. Keep new
-functions individual and Pandoc-compatible, and add coverage under
-`pandoc/test/` when behavior changes.
+Issues and PRs are welcome, especially improvements to the Lua filters, GUI,
+regression fixtures, and documentation of source-format limitations. Read
+[CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_STYLE.md](CODE_STYLE.md) before
+starting. Keep new functions individual and Pandoc-compatible, and add coverage
+under `pandoc/test/` or `gui/tests/` when behavior changes.

@@ -1,0 +1,53 @@
+# Code style
+
+Consistency and accessibility are more important than introducing a new
+formatter or dependency. [`.editorconfig`](.editorconfig) defines the baseline
+for editors that support it.
+
+## General
+
+- Use UTF-8, LF line endings, and a final newline.
+- Keep changes focused and follow the surrounding file's conventions.
+- Do not add generated files, credentials, or unrelated formatting churn.
+- Use descriptive names and keep functions small enough to review and test.
+- Document behavior and limitations in Markdown or meaningful docstrings,
+  not through commented-out code.
+
+## Python
+
+- Target Python 3.9+ and use the standard library for the GUI.
+- Use four-space indentation, type hints for public helpers where useful, and
+  explicit error handling.
+- Follow PEP 8 naming: `snake_case` functions and variables, `CamelCase`
+  classes, and constant uppercase names.
+- Use argument arrays for subprocesses and never interpolate user input into
+  a shell command.
+- Run `python3 -m unittest discover -s gui/tests -v` after backend changes.
+
+## Lua
+
+- Use two-space indentation in new Lua files. Preserve the four-space style of
+  older filter files when editing them rather than reformatting unrelated code.
+- Keep filters independent and preserve existing default behavior.
+- Use Pandoc's AST APIs rather than word-processor object models.
+- Validate environment options at the backend boundary; do not execute
+  user-provided Lua or shell code.
+- Add regression coverage for text and AST transformations.
+
+## JavaScript, HTML, and CSS
+
+- Use two-space indentation in the GUI's vanilla JavaScript and CSS.
+- Use semantic HTML, native controls, associated labels, and keyboard-operable
+  tabs and disclosure widgets.
+- Keep JavaScript in `gui/static/app.js`; do not add inline scripts or
+  `eval`-based code.
+- Use `textContent` for untrusted text and sandbox rendered previews.
+- Maintain visible focus, WCAG AA contrast, reflow, and reduced-motion support.
+- Run the static accessibility tests after markup or script changes.
+
+## Shell and Markdown
+
+- Use `set -euo pipefail` in Bash scripts and quote file expansions.
+- Keep Markdown readable with concise sections and descriptive links.
+- Update README, docs, changelog, and security guidance for user-facing
+  changes.

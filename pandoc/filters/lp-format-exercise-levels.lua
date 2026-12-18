@@ -1,6 +1,10 @@
 local QUESTION_STYLE = "List"
 local ANSWER_STYLE = "List 2"
-local FILL_IN = "________"
+local FILL_IN_LENGTH = tonumber(os.getenv("LP_FILL_IN_LENGTH") or "8") or 8
+if FILL_IN_LENGTH < 1 or FILL_IN_LENGTH > 21 or FILL_IN_LENGTH % 1 ~= 0 then
+  FILL_IN_LENGTH = 8
+end
+local FILL_IN = string.rep("_", FILL_IN_LENGTH)
 
 local function is_word_byte(character)
   return character:match("[%w_]") ~= nil
