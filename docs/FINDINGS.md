@@ -21,9 +21,8 @@ This list is ground truth for the full command inventory — see
 ## `LargePrintTemplate.dotx`
 
 A clean, macro-free Word template (confirmed: no `vbaProject.bin`, just
-styles/settings/page setup). Converting it through headless LibreOffice
-(`soffice --headless --convert-to odt`) and inspecting the result byte-for-
-byte confirmed full fidelity:
+styles/settings/page setup). The checked-in reference ODT preserves full
+fidelity of the styles and page geometry used by the Pandoc pipeline:
 
 - `Normal` → Tahoma 18pt, +1pt letter-spacing, 0.25in space-after
 - `Heading 1` → 28pt bold, +2pt letter-spacing (based on Normal)
@@ -36,10 +35,7 @@ byte confirmed full fidelity:
   `w:type="paragraph"` vs `w:type="character"` attribute
 - Page geometry: Letter (8.5×11in), 0.5in margins all around
 
-This is used directly as the Pandoc `--reference-doc`, and its styles are
-imported live into LibreOffice documents by
-`vistatype.lp.attach_template.attach_lp_template` (see that module's
-docstring for why a direct style-loader API wasn't used instead).
+This is used directly as the Pandoc `--reference-doc`.
 
 ## `LPandBRL.dotm` — VBA stomping (the important one)
 
@@ -81,7 +77,7 @@ at each step rather than all at once.
 
 ### One concrete consequence: an invented detail was caught and removed
 
-While writing `vistatype.dx.file_cleanup.format_spelling_list`, an early
+While writing `pandoc/filters/dx-format-spelling-list.lua`, an early
 draft invented a plausible-looking DBT bracket code
 (`[[*unc*]]...[[*unc-e*]]`) for "render this span uncontracted," by
 analogy with the *real* DBT codes the guide does spell out verbatim

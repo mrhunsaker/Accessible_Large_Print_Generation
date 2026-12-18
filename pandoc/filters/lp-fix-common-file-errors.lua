@@ -25,16 +25,15 @@ translates. Honest breakdown:
       proper prime (U+2032) / double prime (U+2033) mark
 
   NOT handled here (needs a different layer -- see docs/COMMAND_MAP.md):
-    - Abbyy FineReader style remapping (needs original DOCX style IDs --
-      see pandoc/preprocess/docx_style_remap.py, or do it live in
-      LibreOffice: lo-macros/vistatype/lp/file_cleanup.py)
+    - Abbyy FineReader style remapping (needs original DOCX style IDs and
+      source-format preprocessing)
     - Drop caps -> normal text (OOXML "framePr" drop caps aren't modeled by
-      Pandoc's AST at all; needs LibreOffice's real object model)
-    - Un-boxing text boxes/frames while preserving their text (Pandoc's own
-      DOCX reader already inlines *some* text boxes; anchored frames are not
-      reliably handled -- do this in LibreOffice instead)
-    - Removing in-line images with user confirmation (interactive,
-      confirmation-gated -- implemented as an LO macro, not a batch filter)
+      Pandoc's AST)
+    - Un-boxing text boxes/frames while preserving their text (Pandoc's DOCX
+      reader already inlines *some* text boxes; anchored frames are not
+      reliably handled)
+    - Removing in-line images with user confirmation (interactive and
+      confirmation-gated, so it is not a batch filter)
 
 Usage: chain with the other lp-*.lua filters. Run this one *before*
 lp-tag-reference-page-numbers.lua so stray tabs/spaces don't interfere with
