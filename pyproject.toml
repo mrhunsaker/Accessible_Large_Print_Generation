@@ -5,7 +5,7 @@ description = "Pandoc and Lua tools for accessible large-print documents"
 readme = "README.md"
 requires-python = ">=3.10,<4"
 dependencies = [
-    "nicegui==3.12.0",
+    "nicegui==3.19.0",
 ]
 
 [dependency-groups]
