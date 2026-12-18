@@ -40,6 +40,16 @@ class ValidationTests(unittest.TestCase):
     def test_diff_preview_uses_plain_backend_output(self):
         self.assertEqual(core.normalize_preview("diff"), "plain")
 
+    def test_template_options_are_validated(self):
+        info = core.template_info()
+        self.assertEqual(info["font_size"], 24)
+        normalized = core.normalize_template({"font_size": "30", "font_family": "Verdana"})
+        self.assertEqual(normalized["font_size"], 30)
+        self.assertEqual(normalized["font_family"], "Verdana")
+        for value in ({"font_size": 13}, {"font_size": 43}, {"font_family": "Unknown"}, {"enabled": "yes"}):
+            with self.assertRaises(core.RequestError):
+                core.normalize_template(value)
+
     def test_non_loopback_server_is_rejected(self):
         for host in ("0.0.0.0", "192.168.1.4", "example.com"):
             with self.assertRaises(ValueError):
@@ -72,6 +82,26 @@ class TransformationTests(unittest.TestCase):
     def test_download_validates_format(self):
         with self.assertRaises(core.RequestError):
             core.download_document({"markdown": "hello", "format": "pdf"})
+
+    def test_latex_download_uses_template_renderer_and_options(self):
+        def fake_render(source, destination, output_format, theme, filter_paths, extra_environment=None):
+            self.assertEqual(output_format, "latex")
+            self.assertEqual(theme.base_font_pt, 30)
+            self.assertEqual(extra_environment["LP_TRANSLATION"], "EBAE")
+            destination.write_bytes(b"latex-output")
+
+        with patch.object(core, "render_file", fake_render):
+            data, filename, content_type = core.download_document(
+                {
+                    "markdown": "hello",
+                    "format": "latex",
+                    "options": {"translation": "EBAE"},
+                    "template": {"font_size": 30, "font_family": "Verdana"},
+                }
+            )
+        self.assertEqual(data, b"latex-output")
+        self.assertEqual(filename, "large-print-output.tex")
+        self.assertIn("x-tex", content_type)
 
     def test_utility_action_is_allowlisted(self):
         for action in ("not-allowed", [], None):
@@ -125,6 +155,8 @@ class NiceGuiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.json()["filters"]), 14)
         self.assertIn("large-print", response.json()["presets"])
+        self.assertEqual(response.json()["template"]["font_size"], 24)
+        self.assertIn("Atkinson Hyperlegible", response.json()["template"]["font_families"])
 
     def test_index_has_language_landmarks_and_accessible_controls(self):
         response = self.request("GET", "/")
@@ -218,6 +250,16 @@ class PandocIntegrationTests(unittest.TestCase):
         self.assertTrue(data.startswith(b"PK"))
         self.assertEqual(filename, "large-print-output.odt")
         self.assertIn("opendocument", content_type)
+
+    def test_real_latex_download(self):
+        with patch.dict(os.environ, {"PANDOC": PANDOC}):
+            data, filename, content_type = core.download_document(
+                {"markdown": "# Heading\n\n$pg12\n", "format": "latex", "filters": []}
+            )
+        self.assertIn(b"\\chapter{Heading}", data)
+        self.assertIn(b"\\PrintReferencePage{12}", data)
+        self.assertEqual(filename, "large-print-output.tex")
+        self.assertIn("x-tex", content_type)
 
 
 if __name__ == "__main__":

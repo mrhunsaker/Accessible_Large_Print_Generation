@@ -6,11 +6,18 @@ import difflib
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from typing import Optional
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from template_system.render import render_file
+from template_system.theme import ThemeError, load_theme, resolve_theme
+
 MODULE_RUNNER = Path(__file__).resolve().parent / "lua" / "module_runner.lua"
 DEFAULT_REFERENCE = ROOT / "reference-doc" / "LargePrintTemplate-reference.odt"
 MAX_MARKDOWN_BYTES = 1024 * 1024
@@ -225,9 +232,41 @@ def normalize_preview(raw: object) -> str:
 
 def normalize_output_format(raw: object) -> str:
     output_format = str(raw or "html").lower()
-    if output_format not in {"html", "odt", "docx"}:
-        raise RequestError("output format must be html, odt, or docx")
+    if output_format not in {"html", "odt", "docx", "latex"}:
+        raise RequestError("output format must be html, odt, docx, or latex")
     return output_format
+
+
+def template_info() -> dict[str, object]:
+    theme = load_theme()
+    return {
+        "font_size": theme.base_font_pt,
+        "font_family": theme.font_family,
+        "font_families": list(theme.font_families),
+        "formats": ["odt", "docx", "latex"],
+    }
+
+
+def normalize_template(raw: object) -> Optional[dict[str, object]]:
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise RequestError("template must be an object")
+    allowed = {"enabled", "font_size", "font_family"}
+    if set(raw) - allowed:
+        raise RequestError("template contains an unsupported setting")
+    enabled = raw.get("enabled", True)
+    if not isinstance(enabled, bool):
+        raise RequestError("template enabled must be true or false")
+    try:
+        theme = resolve_theme(raw.get("font_size"), raw.get("font_family"))
+    except (ThemeError, ValueError) as exc:
+        raise RequestError(str(exc)) from exc
+    return {
+        "enabled": enabled,
+        "font_size": theme.base_font_pt,
+        "font_family": theme.font_family,
+    }
 
 
 def write_reference(directory: Path, raw: object) -> Optional[Path]:
@@ -398,18 +437,40 @@ def download_document(payload: dict[str, object]) -> tuple[bytes, str, str]:
     filter_ids = normalize_filter_ids(payload.get("filters", []))
     options = normalize_options(payload.get("options", {}))
     output_format = normalize_output_format(payload.get("format", "html"))
+    template = normalize_template(payload.get("template"))
+    extension = "tex" if output_format == "latex" else output_format
     with tempfile.TemporaryDirectory(prefix="large-print-download-") as temporary:
         directory = Path(temporary)
         input_path = directory / "input.md"
         input_path.write_text(markdown, encoding="utf-8")
-        reference_path = write_reference(directory, payload.get("reference"))
-        output_path = directory / ("output." + output_format)
-        invoke_pandoc(input_path, output_path, output_format, filter_ids, options, reference_path)
+        output_path = directory / ("output." + extension)
+        use_template = output_format == "latex" or (
+            template is not None and template["enabled"] and output_format in {"odt", "docx"}
+        )
+        if use_template:
+            settings = template or {}
+            try:
+                theme = resolve_theme(settings.get("font_size"), settings.get("font_family"))
+                filter_paths = [ROOT / FILTER_BY_ID[filter_id]["path"] for filter_id in filter_ids]
+                render_file(
+                    input_path,
+                    output_path,
+                    output_format,
+                    theme,
+                    filter_paths,
+                    extra_environment=pandoc_environment(options),
+                )
+            except (OSError, RuntimeError, ThemeError, ValueError) as exc:
+                raise PandocError(str(exc)) from exc
+        else:
+            reference_path = write_reference(directory, payload.get("reference"))
+            invoke_pandoc(input_path, output_path, output_format, filter_ids, options, reference_path)
         data = output_path.read_bytes()
-    return data, "large-print-output." + output_format, {
+    return data, "large-print-output." + extension, {
         "html": "text/html; charset=utf-8",
         "odt": "application/vnd.oasis.opendocument.text",
         "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "latex": "application/x-tex; charset=utf-8",
     }[output_format]
 
 

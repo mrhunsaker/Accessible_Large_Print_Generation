@@ -7,6 +7,9 @@ on:
       - "pandoc/**"
       - "gui/**"
       - "reference-doc/**"
+      - "template_system/**"
+      - "templates/**"
+      - "tests/**"
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/tests.yml"
@@ -16,6 +19,9 @@ on:
       - "pandoc/**"
       - "gui/**"
       - "reference-doc/**"
+      - "template_system/**"
+      - "templates/**"
+      - "tests/**"
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/tests.yml"
@@ -57,3 +63,78 @@ jobs:
         run: bash pandoc/test/smoke_test.sh
       - name: Run GUI and accessibility tests
         run: uv run --locked python -m unittest discover -s gui/tests -v
+      - name: Run template regression tests
+        run: uv run --locked python -m unittest discover -s tests -v
+
+  latex-template:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Install Pandoc 3.15
+        env:
+          PANDOC_VERSION: "3.15"
+        run: |
+          set -euo pipefail
+          case "$(uname -m)" in
+            x86_64|amd64) asset="pandoc-${PANDOC_VERSION}-linux-amd64.tar.gz" ;;
+            aarch64|arm64) asset="pandoc-${PANDOC_VERSION}-linux-arm64.tar.gz" ;;
+            *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+          esac
+          curl -L --fail --retry 3 "https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/${asset}" -o "$RUNNER_TEMP/pandoc.tar.gz"
+          mkdir -p "$RUNNER_TEMP/pandoc"
+          tar -xzf "$RUNNER_TEMP/pandoc.tar.gz" -C "$RUNNER_TEMP/pandoc" --strip-components=1
+          echo "$RUNNER_TEMP/pandoc/bin" >> "$GITHUB_PATH"
+          pandoc --version
+      - name: Install LuaLaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-luatex texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended fonts-dejavu-core
+      - name: Render and compile the LaTeX template
+        run: |
+          python - <<'PY'
+          import base64
+          import os
+          import subprocess
+          from pathlib import Path
+
+          from template_system.latex import generate_latex
+          from template_system.render import render_markdown
+          from template_system.theme import load_theme
+
+          work = Path(os.environ["RUNNER_TEMP"]) / "latex-template-check"
+          work.mkdir(parents=True, exist_ok=True)
+          image = work / "pixel.png"
+          image.write_bytes(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="))
+          markdown = f"""# Chapter One
+
+          Text with *emphasis*.
+
+          | A | B |
+          |---|---|
+          | one | two |
+          | three | four |
+
+          ![A useful description]({image})
+
+          $pg12
+          """
+          theme = load_theme()
+          output = work / "output.tex"
+          render_markdown(markdown, "latex", output, theme)
+          generate_latex(theme, work / "large-print.sty", work / "large-print.tex")
+          environment = os.environ.copy()
+          environment["TEXINPUTS"] = str(work) + os.pathsep + environment.get("TEXINPUTS", "")
+          subprocess.run(
+              ["lualatex", "-interaction=nonstopmode", "-halt-on-error", "-output-directory", str(work), str(output)],
+              cwd=work,
+              env=environment,
+              check=True,
+          )
+          if not (work / "output.pdf").is_file():
+              raise RuntimeError("LuaLaTeX did not create output.pdf")
+          PY

@@ -229,7 +229,7 @@ def api_health():
 
 @app.get("/api/filters")
 def api_filters():
-    return {"filters": core.FILTERS, "presets": core.PRESETS}
+    return {"filters": core.FILTERS, "presets": core.PRESETS, "template": core.template_info()}
 
 
 @app.post("/api/transform")
@@ -302,9 +302,28 @@ class Studio:
         )
         self.output_format = select(
             "Output format",
-            {"html": "HTML", "odt": "ODT", "docx": "DOCX"},
+            {"html": "HTML", "odt": "ODT", "docx": "DOCX", "latex": "LaTeX (LuaLaTeX)"},
             "html",
-            "Choose the format used by the Download button.",
+            "Choose the format used by the Download button. LaTeX downloads include a LuaLaTeX-ready template.",
+        )
+        template_info = core.template_info()
+        self.template_enabled = checkbox(
+            "Use editable large-print template",
+            True,
+            "Generate ODT and DOCX with the editable theme. LaTeX always uses this template. Disable to use the legacy reference-document path.",
+            self._template_changed,
+        )
+        self.template_font_size = select(
+            "Baseline font size",
+            {str(number): f"{number} pt" for number in range(14, 43)},
+            str(template_info["font_size"]),
+            "Choose a baseline font size from 14 through 42 point; the default is 24 point.",
+        )
+        self.template_font_family = select(
+            "Template font",
+            {name: name for name in template_info["font_families"]},
+            template_info["font_family"],
+            "Choose an accessible font for the editable DOCX, ODT, and LaTeX templates.",
         )
         self.translation = select(
             "Translation",
@@ -416,6 +435,8 @@ class Studio:
                 )
                 tooltip(self.reference_upload, "Upload a custom ODT or DOCX reference document (maximum 8 MiB).", "Custom reference file")
                 self.reference_upload.set_visibility(False)
+                self.reference_choice.set_enabled(False)
+                self.reference_upload.set_enabled(False)
             with ui.tab_panel("preview") as panel:
                 panel.props["id"] = "panel-preview"
                 panel.props["role"] = "tabpanel"
@@ -504,6 +525,11 @@ class Studio:
             "options": self._options(),
             "preview": preview or self.preview_mode.value,
             "include_impact": True,
+            "template": {
+                "enabled": self.template_enabled.value,
+                "font_size": int(self.template_font_size.value),
+                "font_family": self.template_font_family.value,
+            },
         }
         if self.reference_choice.value == "custom" and self.reference_data:
             payload["reference"] = self.reference_data
@@ -551,8 +577,12 @@ class Studio:
     def _preview_changed(self, event):
         self._show_preview(event.value)
 
+    def _template_changed(self, event):
+        self.reference_choice.set_enabled(not event.value)
+        self.reference_upload.set_enabled(not event.value)
+
     def _reference_choice_changed(self, event):
-        self.reference_upload.set_visibility(event.value == "custom")
+        self.reference_upload.set_visibility(event.value == "custom" and not self.template_enabled.value)
 
     def _show_preview(self, mode):
         self.rendered.set_visibility(mode == "html")
@@ -639,7 +669,7 @@ class Studio:
             self._set_busy(False)
 
     async def download_output(self):
-        if self.reference_choice.value == "custom" and not self.reference_data:
+        if not self.template_enabled.value and self.reference_choice.value == "custom" and not self.reference_data:
             self._show_error("Choose a custom reference file before downloading.")
             return
         payload = self._payload()
@@ -665,8 +695,13 @@ class Studio:
             self.list_mode.set_value("auto")
             self.fill_length.set_value("8")
             self.output_format.set_value("html")
+            self.template_enabled.set_value(True)
+            self.template_font_size.set_value("24")
+            self.template_font_family.set_value(core.template_info()["font_family"])
             self.reference_choice.set_value("checked-in")
+            self.reference_choice.set_enabled(False)
             self.reference_upload.set_visibility(False)
+            self.reference_upload.set_enabled(False)
             self.theme.set_value("latte")
             self.auto_run.set_value(True)
             self.highlight_changes.set_value(True)

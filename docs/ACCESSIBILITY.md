@@ -24,6 +24,7 @@ Run the NiceGUI and accessibility regression checks after `uv sync --locked`:
 
 ```sh
 uv run --locked python -m unittest discover -s gui/tests -v
+uv run --locked python -m unittest discover -s tests -v
 ```
 
 Manually test keyboard-only operation and current versions of NVDA with
@@ -39,6 +40,11 @@ Review the output for:
 - alternative text for informative images and marked decorative images
 - sufficient contrast and the intended large-print font and spacing
 - usable page geometry, reference-page numbers, and navigation
+- a 14–42 pt baseline (24 pt default), readable font, and sufficient spacing
+- a level-1-chapter-only running header and a separate physical footer page number
+- pink print-reference-page lines kept distinct from physical PDF page numbers
+- full-width striped tables with header rows and yellow figure captions, never
+  yellow image fills
 - correct list and exercise structure
 - braille-specific review when DBT/UEB/EBAE output is intended
 
@@ -52,6 +58,9 @@ keep a reviewed copy separate from the source.
   NiceGUI landmarks, labels, tab roles, live regions, sandboxing, Latte styles,
   real Pandoc transformations, downloads, and Lua utilities.
 - `pandoc/test/smoke_test.sh` checks representative filter transformations.
+- `tests/test_template_system.py` checks theme boundaries, DOCX/ODT XML,
+  caption/reference-page separation, running content, and LaTeX structure;
+  CI compiles the LaTeX fixture with LuaLaTeX.
 
 Add manual accessibility notes to pull requests when interaction or generated
 document behavior changes.
