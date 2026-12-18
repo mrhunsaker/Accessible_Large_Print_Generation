@@ -7,8 +7,8 @@ accessibility, keep transformations reviewable, and include regression tests.
 
 Requirements:
 
-- Python 3.10 or newer for the local GUI and its tests
-- [uv](https://docs.astral.sh/uv/) for locked Python environments
+- Python 3.9–3.13 for the local GUI and its tests (a GUI dependency is not
+  yet compatible with Python 3.14)
 - Pandoc 2.19 or newer with Lua support
 - NiceGUI 3.12.0 from `pyproject.toml` and `uv.lock`
 - A POSIX shell for the Pandoc smoke-test script

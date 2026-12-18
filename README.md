@@ -5,7 +5,8 @@
 [![Docs: Zensical + Catppuccin](https://img.shields.io/badge/Docs-Zensical%20%2B%20Catppuccin-CBA6F7?logo=materialformkdocs&logoColor=white)](https://mrhunsaker.github.io/LargePrintText_LuaSystem/)
 [![Pandoc](https://img.shields.io/badge/Pandoc-%E2%89%A5%202.19-2E8B57)](https://pandoc.org/)
 [![Lua filters](https://img.shields.io/badge/Lua-Pandoc%20filters-2C2D72)](https://pandoc.org/lua-filters/)
-[![NiceGUI](https://img.shields.io/badge/NiceGUI-3.12.0-1E66F5)](https://nicegui.io/)
+[![NiceGUI](https://img.shields.io/badge/NiceGUI-2.24.2-1E66F5)](https://nicegui.io/)
+[![uv](https://img.shields.io/badge/runs%20with-uv-de5a76?logo=uv)](https://docs.astral.sh/uv/)
 [![Catppuccin Latte](https://img.shields.io/badge/Catppuccin-Latte-8839EF)](https://catppuccin.com/)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![uv](https://img.shields.io/badge/uv-locked%20dependencies-de5a76?logo=uv)](https://docs.astral.sh/uv/)
@@ -31,11 +32,9 @@ Lua modules under `pandoc/`.
   include `+lua`).
 - `reference-doc/LargePrintTemplate-reference.odt`, which is checked in and
   does not need to be rebuilt for normal use.
-- Python 3.10+ for the optional local GUI and its tests (NiceGUI 3.12 requires
-  Python 3.10 or newer).
-- [uv](https://docs.astral.sh/uv/) for reproducible Python environments.
-- NiceGUI 3.12.0, pinned in `pyproject.toml` and `uv.lock`, for the local
-  interface.
+- Python 3.9–3.13 for the optional local GUI and its tests (a GUI dependency
+  is not yet compatible with Python 3.14).
+- NiceGUI 2.24.2, pinned in `requirements-gui.txt`, for the local interface.
 
 The conversion pipeline itself needs only Pandoc and Lua. The GUI additionally
 uses NiceGUI; no word-processor macro runtime or Microsoft Word is needed.
