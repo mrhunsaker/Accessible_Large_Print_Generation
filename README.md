@@ -31,7 +31,8 @@ Lua modules under `pandoc/`.
   include `+lua`).
 - `reference-doc/LargePrintTemplate-reference.odt`, which is checked in and
   does not need to be rebuilt for normal use.
-- Python 3.9+ for the optional local GUI and its tests.
+- Python 3.9–3.13 for the optional local GUI and its tests (a GUI dependency
+  is not yet compatible with Python 3.14).
 - NiceGUI 2.24.2, pinned in `requirements-gui.txt`, for the local interface.
 
 The conversion pipeline itself needs only Pandoc and Lua. The GUI additionally

@@ -7,7 +7,8 @@ accessibility, keep transformations reviewable, and include regression tests.
 
 Requirements:
 
-- Python 3.9 or newer for the local GUI and its tests
+- Python 3.9–3.13 for the local GUI and its tests (a GUI dependency is not
+  yet compatible with Python 3.14)
 - Pandoc 2.19 or newer with Lua support
 - NiceGUI 2.24.2 from `requirements-gui.txt`
 - A POSIX shell for the Pandoc smoke-test script
