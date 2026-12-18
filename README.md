@@ -8,7 +8,8 @@
 [![NiceGUI](https://img.shields.io/badge/NiceGUI-2.24.2-1E66F5)](https://nicegui.io/)
 [![uv](https://img.shields.io/badge/runs%20with-uv-de5a76?logo=uv)](https://docs.astral.sh/uv/)
 [![Catppuccin Latte](https://img.shields.io/badge/Catppuccin-Latte-8839EF)](https://catppuccin.com/)
-[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![uv](https://img.shields.io/badge/uv-locked%20dependencies-de5a76?logo=uv)](https://docs.astral.sh/uv/)
 [![Issues](https://img.shields.io/github/issues/mrhunsaker/LargePrintText_LuaSystem)](https://github.com/mrhunsaker/LargePrintText_LuaSystem/issues)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-2E8B57)](CONTRIBUTING.md)
 [![Last commit](https://img.shields.io/github/last-commit/mrhunsaker/LargePrintText_LuaSystem)](https://github.com/mrhunsaker/LargePrintText_LuaSystem/commits/master)
@@ -40,12 +41,12 @@ uses NiceGUI; no word-processor macro runtime or Microsoft Word is needed.
 
 ## Local accessible GUI
 
-Install the pinned GUI dependency and start the loopback-only Large Print
+Install the locked dependencies and start the loopback-only Large Print
 Studio application:
 
 ```sh
-python3 -m pip install -r requirements-gui.txt
-python3 gui/app.py
+uv sync --locked
+uv run --locked python gui/app.py
 ```
 
 Open `http://127.0.0.1:8765/`. The NiceGUI interface provides Markdown input,
@@ -147,13 +148,13 @@ this limitation in [docs/COMMAND_MAP.md](docs/COMMAND_MAP.md).
 
 ## Tests
 
-Install the GUI test dependency and run the Pandoc and GUI test suites from
+Install the locked dependencies and run the Pandoc and GUI test suites from
 the repository root:
 
 ```sh
-python3 -m pip install -r requirements-gui.txt
+uv sync --locked
 bash pandoc/test/smoke_test.sh
-python3 -m unittest discover -s gui/tests -v
+uv run --locked python -m unittest discover -s gui/tests -v
 ```
 
 The Pandoc test script checks representative text, list, page-number, math, fraction,

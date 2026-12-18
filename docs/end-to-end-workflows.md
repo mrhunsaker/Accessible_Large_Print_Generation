@@ -2,8 +2,8 @@
 
 ## Test interactively with Large Print Studio
 
-Install `requirements-gui.txt`, run `python3 gui/app.py` from the repository
-root, and open `http://127.0.0.1:8765/`. The [GUI guide](GUI.md) describes the
+Run `uv sync --locked`, then `uv run --locked python gui/app.py` from the
+repository root, and open `http://127.0.0.1:8765/`. The [GUI guide](GUI.md) describes the
 NiceGUI filter controls, Catppuccin Latte theme, preview modes, utility tools,
 security boundary, and source-format limitations. The GUI uses the same filters
 as the command-line workflow below.
@@ -70,7 +70,7 @@ Run the repository smoke tests:
 
 ```sh
 bash pandoc/test/smoke_test.sh
-python3 -m unittest discover -s gui/tests -v
+uv run --locked python -m unittest discover -s gui/tests -v
 ```
 
 Then inspect the generated document's reading order, headings, lists, tables,

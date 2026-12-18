@@ -10,14 +10,15 @@ Requirements:
 - Python 3.9–3.13 for the local GUI and its tests (a GUI dependency is not
   yet compatible with Python 3.14)
 - Pandoc 2.19 or newer with Lua support
-- NiceGUI 2.24.2 from `requirements-gui.txt`
+- NiceGUI 3.12.0 from `pyproject.toml` and `uv.lock`
 - A POSIX shell for the Pandoc smoke-test script
 
-From the repository root, install the GUI dependency and start the application:
+From the repository root, install the locked dependencies and start the
+application:
 
 ```sh
-python3 -m pip install -r requirements-gui.txt
-python3 gui/app.py
+uv sync --locked
+uv run --locked python gui/app.py
 ```
 
 Open `http://127.0.0.1:8765/`. The server refuses non-loopback bind addresses.
@@ -26,14 +27,22 @@ Run all checks:
 
 ```sh
 bash pandoc/test/smoke_test.sh
-python3 -m unittest discover -s gui/tests -v
+uv run --locked python -m unittest discover -s gui/tests -v
+```
+
+For a documentation build, install the docs group and run Zensical:
+
+```sh
+uv sync --locked --group docs
+uv run --locked zensical build --clean
 ```
 
 The GUI tests use NiceGUI's FastAPI test client and include real Pandoc
 integration tests when `PANDOC` or `pandoc` is available.
 
 If Pandoc is installed in a non-standard location, set `PANDOC` to its
-executable path before running the tests.
+executable path before running the tests. After changing dependencies, run
+`uv lock` and commit both `pyproject.toml` and `uv.lock`.
 
 ## Branch and pull request workflow
 

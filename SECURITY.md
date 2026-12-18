@@ -37,10 +37,10 @@ Pandoc extension or output format. Review documents before sharing them.
 
 ## Dependencies and secrets
 
-The GUI uses the pinned NiceGUI 2.24.2 dependency in `requirements-gui.txt`
-and the existing Pandoc executable; it does not require credentials. NiceGUI
-and its transitive dependencies should be reviewed and updated through the
-normal contribution process. Do not commit API keys, passwords, private keys,
+The GUI uses the pinned NiceGUI 3.12.0 dependency in `pyproject.toml` and
+`uv.lock` and the existing Pandoc executable; it does not require credentials.
+NiceGUI, uv, and their transitive dependencies should be reviewed and updated
+through the normal contribution process, including deliberate lockfile updates. Do not commit API keys, passwords, private keys,
 document contents, or local configuration.
 Keep the checked-in reference document free of sensitive metadata.
 

@@ -20,10 +20,10 @@ assistive-technology users and accessibility or braille experts.
 - Support 200% zoom, narrow-screen reflow, high contrast, and reduced motion.
 - Sandbox rendered previews and keep scripts external and CSP-compliant.
 
-Run the NiceGUI and accessibility regression checks:
+Run the NiceGUI and accessibility regression checks after `uv sync --locked`:
 
 ```sh
-python3 -m unittest discover -s gui/tests -v
+uv run --locked python -m unittest discover -s gui/tests -v
 ```
 
 Manually test keyboard-only operation and current versions of NVDA with
