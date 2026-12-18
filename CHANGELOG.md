@@ -23,6 +23,9 @@ here until a release is prepared.
 
 ### Changed
 
+- Migrated Python dependency management to uv with `pyproject.toml` and
+  `uv.lock`, configured Dependabot for uv, updated NiceGUI to 3.12.0, and raised
+  the GUI Python requirement to 3.10+.
 - Replaced the static frontend with NiceGUI and added GUI dependencies to CI.
 - Replaced LibreOffice macro testing with Pandoc and GUI test coverage in CI.
 - Added GUI-configurable translation, list-mode, and fill-in-length options

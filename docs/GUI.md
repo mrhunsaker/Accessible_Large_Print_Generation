@@ -6,12 +6,11 @@ upload content to a third party and does not start a public service.
 
 ## Start the application
 
-From the repository root, with Python 3.9+, Pandoc, and the pinned GUI
-dependency installed:
+From the repository root, with Python 3.10+, Pandoc, and [uv](https://docs.astral.sh/uv/):
 
 ```sh
-python3 -m pip install -r requirements-gui.txt
-python3 gui/app.py
+uv sync --locked
+uv run --locked python gui/app.py
 ```
 
 Open `http://127.0.0.1:8765/`. Use `--port` to select another local port and
@@ -109,8 +108,8 @@ The GUI is the first stage of the accessibility implementation plan:
 ## Tests
 
 ```sh
-python3 -m pip install -r requirements-gui.txt
-python3 -m unittest discover -s gui/tests -v
+uv sync --locked
+uv run --locked python -m unittest discover -s gui/tests -v
 bash pandoc/test/smoke_test.sh
 ```
 

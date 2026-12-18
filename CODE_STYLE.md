@@ -15,14 +15,15 @@ for editors that support it.
 
 ## Python
 
-- Target Python 3.9+ and pin NiceGUI in `requirements-gui.txt`.
+- Target Python 3.10+ and pin NiceGUI in `pyproject.toml` and `uv.lock`.
 - Use four-space indentation, type hints for public helpers where useful, and
   explicit error handling.
 - Follow PEP 8 naming: `snake_case` functions and variables, `CamelCase`
   classes, and constant uppercase names.
 - Use argument arrays for subprocesses and never interpolate user input into
   a shell command.
-- Run `python3 -m unittest discover -s gui/tests -v` after backend changes.
+- Run `uv run --locked python -m unittest discover -s gui/tests -v` after
+  backend changes.
 
 ## Lua
 

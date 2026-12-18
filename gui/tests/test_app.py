@@ -99,8 +99,10 @@ class NiceGuiTests(unittest.TestCase):
             reconnect_timeout=3.0,
             message_history_length=1000,
             tailwind=True,
+            unocss=None,
             prod_js=True,
             show_welcome_message=False,
+            markdown=False,
         )
         cls.client = TestClient(nicegui_app)
 
