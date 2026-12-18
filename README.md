@@ -10,6 +10,31 @@
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-2E8B57)](https://github.com/mrhunsaker/LargePrintText_LuaSystem/pulls)
 [![Last commit](https://img.shields.io/github/last-commit/mrhunsaker/LargePrintText_LuaSystem)](https://github.com/mrhunsaker/LargePrintText_LuaSystem/commits/master)
 
+---
+
+[![Accessible](https://img.shields.io/badge/accessible-maidr%20braille%20%2B%20sonification-8f6cff)](https://maidr.ai)
+[![Changelog](https://img.shields.io/badge/changelog-v2026.12.15-4f8cff)](CHANGELOG.md)
+[![Code of Conduct](https://img.shields.io/badge/code%20of%20conduct-Contributor%20Covenant-ffb547)](CODE_OF_CONDUCT.md)
+[![Docs build](https://img.shields.io/github/actions/workflow/status/mrhunsaker/Salient-features-for-CVI/docs.yml?branch=main&label=docs%20build)](https://github.com/mrhunsaker/Salient-features-for-CVI/actions/workflows/docs.yml)
+[![Docs deploy](https://github.com/mrhunsaker/Eye_gaze_tracking/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/mrhunsaker/Eye_gaze_tracking/actions/workflows/deploy-pages.yml)
+[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-4f8cff)](https://mrhunsaker.github.io/Eye_gaze_tracking/)
+[![Docs](https://img.shields.io/badge/docs-Zensical%20%2B%20Catppuccin-CBA6F7?logo=materialformkdocs&logoColor=white)](https://mrhunsaker.github.io/Salient-features-for-CVI/)
+[![Issues](https://img.shields.io/github/issues/mrhunsaker/Salient-features-for-CVI)](https://github.com/mrhunsaker/Salient-features-for-CVI/issues)
+[![Last commit](https://img.shields.io/github/last-commit/mrhunsaker/Salient-features-for-CVI)](https://github.com/mrhunsaker/Salient-features-for-CVI/commits/main)
+[![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
+[![Privacy](https://img.shields.io/badge/privacy-runs%20100%25%20local-37c98b)](docs/privacy.html)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-ff6b6b)](CONTRIBUTING.md)
+[![Pull requests](https://img.shields.io/github/issues-pr/mrhunsaker/Salient-features-for-CVI)](https://github.com/mrhunsaker/Salient-features-for-CVI/pulls)
+[![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/python-3.13%2B-3776ab?logo=python&logoColor=white)](pyproject.toml)
+[![Repo size](https://img.shields.io/github/repo-size/mrhunsaker/Salient-features-for-CVI)](https://github.com/mrhunsaker/Salient-features-for-CVI)
+[![Runs on](https://img.shields.io/badge/runs%20on-laptop%20browser-8f6cff)](#quick-start)
+[![Security policy](https://img.shields.io/badge/security-SECURITY.md-blue)](SECURITY.md)
+[![Tracking](https://img.shields.io/badge/tracking-MediaPipe%20Face%20Landmarker-0097a7)](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker)
+[![uv](https://img.shields.io/badge/runs%20with-uv-de5a76?logo=uv)](https://docs.astral.sh/uv/)
+[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://docs.astral.sh/uv/)
+
+---
 A Pandoc-based pipeline for producing accessible large-print documents. The
 project uses Lua filters to normalize source text and a checked-in reference
 document to carry the large-print fonts, spacing, page geometry, and
