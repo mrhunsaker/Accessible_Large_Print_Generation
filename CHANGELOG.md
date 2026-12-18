@@ -30,6 +30,11 @@ here until a release is prepared.
 - Updated the README and documentation with NiceGUI setup, the Latte scheme,
   local GUI instructions, and accessibility limitations.
 
+### Fixed
+
+- Corrected README shields.io badges to use this repository, remove unrelated
+  or duplicate badges, and link only existing project documentation.
+
 ### Removed
 
 - Removed the Python/UNO LibreOffice macro package and its integration notes
