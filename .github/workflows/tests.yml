@@ -7,6 +7,7 @@ on:
       - "pandoc/**"
       - "gui/**"
       - "reference-doc/**"
+      - "requirements-gui.txt"
       - ".github/workflows/tests.yml"
   pull_request:
     branches: [master, main]
@@ -14,6 +15,7 @@ on:
       - "pandoc/**"
       - "gui/**"
       - "reference-doc/**"
+      - "requirements-gui.txt"
       - ".github/workflows/tests.yml"
   workflow_dispatch:
 
@@ -30,6 +32,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends pandoc
+      - name: Install GUI dependencies
+        run: python3 -m pip install --disable-pip-version-check -r requirements-gui.txt
       - name: Run Pandoc smoke tests
         run: bash pandoc/test/smoke_test.sh
       - name: Run GUI and accessibility tests

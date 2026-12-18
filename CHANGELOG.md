@@ -8,23 +8,27 @@ here until a release is prepared.
 
 ### Added
 
-- Local, loopback-only Large Print Studio GUI for interactive Markdown filter
-  testing, rendered/plain/diff/native previews, isolated filter impact,
+- Local, loopback-only NiceGUI Large Print Studio for interactive Markdown
+  filter testing, rendered/plain/diff/native previews, isolated filter impact,
   downloads, and Lua utility tools.
+- Catppuccin Latte theme with semantic landmarks, keyboard navigation, ARIA
+  labels, live regions, tooltips, a skip link, and reduced-motion support.
 - Seven pipeline/display dropdowns, fourteen filter checkboxes, four
   accessibility display options, and four preview modes.
-- Python standard-library backend and static accessibility regression tests.
+- Extracted Pandoc/Lua backend in `gui/core.py` and NiceGUI API/page regression
+  tests.
 - README shields.io badges and expanded project documentation.
 - Contributing, security-policy, changelog, code-style, GUI, and accessibility
   guidance.
 
 ### Changed
 
+- Replaced the static frontend with NiceGUI and added GUI dependencies to CI.
 - Replaced LibreOffice macro testing with Pandoc and GUI test coverage in CI.
 - Added GUI-configurable translation, list-mode, and fill-in-length options
   while preserving existing filter defaults.
-- Updated the README and documentation with local GUI instructions and
-  accessibility limitations.
+- Updated the README and documentation with NiceGUI setup, the Latte scheme,
+  local GUI instructions, and accessibility limitations.
 
 ### Removed
 

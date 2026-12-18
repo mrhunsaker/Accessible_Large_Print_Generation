@@ -1,24 +1,28 @@
 # Large Print Studio GUI
 
-Large Print Studio is a local, accessible interface for testing the Pandoc Lua
-filters against Markdown before producing a document. It does not upload
-content to a third party and does not start a public service.
+Large Print Studio is a local, accessible NiceGUI interface for testing the
+Pandoc Lua filters against Markdown before producing a document. It does not
+upload content to a third party and does not start a public service.
 
 ## Start the application
 
-From the repository root, with Python 3.9+ and Pandoc installed:
+From the repository root, with Python 3.9+, Pandoc, and the pinned GUI
+dependency installed:
 
 ```sh
+python3 -m pip install -r requirements-gui.txt
 python3 gui/app.py
 ```
 
-Open the loopback address printed by the command, normally
-`http://127.0.0.1:8765/`. Use `--port` to select another local port. The server
-refuses non-loopback addresses; do not place it behind a public proxy or
+Open `http://127.0.0.1:8765/`. Use `--port` to select another local port and
+`--host 127.0.0.1` or `--host ::1` for an explicit loopback address. The server
+refuses non-loopback bind addresses; do not place it behind a public proxy or
 tunnel. See [the security policy](https://github.com/mrhunsaker/LargePrintText_LuaSystem/blob/master/SECURITY.md).
 
-The backend uses only the Python standard library. Pandoc remains an external
-requirement, as it is for the command-line pipeline.
+`gui/app.py` contains the NiceGUI page, API routes, and accessibility behavior.
+`gui/core.py` contains the filter registry, validation, Pandoc runner,
+downloads, and Lua utility dispatcher so those operations can also be used
+without the browser.
 
 ## Workspace design
 
@@ -31,6 +35,10 @@ checkboxes**, **four preview modes**, and **five utility groups**.
 2. **Preview:** rendered HTML, plain text, diff, or native AST output.
 3. **Compare:** cumulative diff and isolated impact for every enabled filter.
 
+The page includes a skip link, header, main landmark, footer, explicit tab and
+tabpanel roles, labelled controls, tooltips, and polite status and assertive
+error live regions.
+
 ### Dropdowns
 
 | Dropdown | Values and purpose |
@@ -40,7 +48,7 @@ checkboxes**, **four preview modes**, and **five utility groups**.
 | Translation | UEB or EBAE for braille cleanup and page tags |
 | Horizontal-list mode | Auto, Ordered, Spaced, or Tabbed |
 | Fill-in length | 1–21 underscores for exercise formatting |
-| Display theme | System, Light, Dark, or High contrast |
+| Display theme | Catppuccin Latte or High contrast |
 | Reference document | Checked-in, none, or a custom ODT/DOCX file |
 
 ### Checkboxes and previews
@@ -51,6 +59,14 @@ reduced motion. The preview radio group offers Rendered, Plain text, Diff, and
 Native AST. The five utility groups expose the pure Lua modules for XML page
 tags, text cleanup, symbols and fractions, page-number tools, and string
 formatting.
+
+## Catppuccin Latte theme
+
+The default scheme uses the Catppuccin Latte palette, including base
+`#eff1f5`, text `#4c4f69`, blue `#1e66f5`, and mauve `#8839ef`. The stylesheet
+is `gui/latte.css`; NiceGUI's Quasar brand colors use the same palette. The
+high-contrast option increases foreground/background separation, and reduced
+motion disables non-essential animation and transitions.
 
 ## Filter pipeline
 
@@ -93,11 +109,12 @@ The GUI is the first stage of the accessibility implementation plan:
 ## Tests
 
 ```sh
+python3 -m pip install -r requirements-gui.txt
 python3 -m unittest discover -s gui/tests -v
 bash pandoc/test/smoke_test.sh
 ```
 
-The GUI tests cover validation, loopback binding, security headers, static
-accessibility markup, real Pandoc transformations, ODT downloads, and Lua
-utilities. See [ACCESSIBILITY.md](ACCESSIBILITY.md) for the manual review
-checklist.
+The GUI tests cover validation, loopback binding, security headers, NiceGUI
+page landmarks and ARIA state, Latte styles, real Pandoc transformations, ODT
+downloads, and Lua utilities. See [ACCESSIBILITY.md](ACCESSIBILITY.md) for the
+manual review checklist.

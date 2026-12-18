@@ -17,11 +17,10 @@ assistive-technology users and accessibility or braille experts.
 - Maintain text contrast of at least 4.5:1 for normal text and 3:1 for large
   text and meaningful graphical controls.
 - Do not communicate filter status by color alone.
-- Support 200% zoom, narrow-screen reflow, high contrast, dark mode, and
-  reduced motion.
+- Support 200% zoom, narrow-screen reflow, high contrast, and reduced motion.
 - Sandbox rendered previews and keep scripts external and CSP-compliant.
 
-Run the static checks:
+Run the NiceGUI and accessibility regression checks:
 
 ```sh
 python3 -m unittest discover -s gui/tests -v
@@ -49,9 +48,8 @@ keep a reviewed copy separate from the source.
 
 ## Regression coverage
 
-- `gui/tests/test_static.py` checks landmarks, labels, dropdowns, preview
-  modes, live regions, sandboxing, and external scripts.
 - `gui/tests/test_app.py` checks validation, loopback security, HTTP behavior,
+  NiceGUI landmarks, labels, tab roles, live regions, sandboxing, Latte styles,
   real Pandoc transformations, downloads, and Lua utilities.
 - `pandoc/test/smoke_test.sh` checks representative filter transformations.
 

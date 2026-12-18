@@ -25,9 +25,11 @@ The application uses these safeguards:
 - subprocess timeouts and temporary-directory cleanup
 - Markdown, reference-file, and request-size limits
 - ODT/DOCX reference-file validation and base64 validation
-- static-file allowlisting, same-origin POST checks, and security response
+- same-origin POST checks, loopback host validation, and security response
   headers
 - a sandboxed preview iframe with a restrictive content security policy
+- semantic landmarks, explicit ARIA relationships, keyboard-operable NiceGUI
+  controls, visible focus, and reduced-motion styles
 - raw HTML and smart typography disabled for deterministic conversion
 
 These controls reduce risk but do not make untrusted documents safe for every
@@ -35,9 +37,11 @@ Pandoc extension or output format. Review documents before sharing them.
 
 ## Dependencies and secrets
 
-The GUI uses the Python standard library and the existing Pandoc executable;
-it does not add a package dependency or require credentials. Do not commit
-API keys, passwords, private keys, document contents, or local configuration.
+The GUI uses the pinned NiceGUI 2.24.2 dependency in `requirements-gui.txt`
+and the existing Pandoc executable; it does not require credentials. NiceGUI
+and its transitive dependencies should be reviewed and updated through the
+normal contribution process. Do not commit API keys, passwords, private keys,
+document contents, or local configuration.
 Keep the checked-in reference document free of sensitive metadata.
 
 If you add a dependency or deployment option, update this policy and the

@@ -1,50 +1,51 @@
-import json
 import os
 import shutil
-import threading
 import unittest
-import urllib.error
-import urllib.request
+from pathlib import Path
 from unittest.mock import patch
 
-import gui.app as app
+from fastapi.testclient import TestClient
+from nicegui import app as nicegui_app
+
+import gui.app as gui_app
+from gui import core
 
 
 class ValidationTests(unittest.TestCase):
     def test_registry_has_fourteen_unique_filters(self):
-        self.assertEqual(len(app.FILTERS), 14)
-        self.assertEqual(len(app.FILTER_BY_ID), 14)
-        for filter_item in app.FILTERS:
-            self.assertTrue((app.ROOT / filter_item["path"]).is_file())
+        self.assertEqual(len(core.FILTERS), 14)
+        self.assertEqual(len(core.FILTER_BY_ID), 14)
+        for filter_item in core.FILTERS:
+            self.assertTrue((core.ROOT / filter_item["path"]).is_file())
 
     def test_filter_ids_are_sorted_in_registry_order(self):
         ids = ["lp-tag-reference-page-numbers", "lp-fix-common-file-errors"]
         self.assertEqual(
-            app.normalize_filter_ids(ids),
+            core.normalize_filter_ids(ids),
             ["lp-fix-common-file-errors", "lp-tag-reference-page-numbers"],
         )
 
     def test_unknown_filter_is_rejected(self):
-        with self.assertRaises(app.RequestError):
-            app.normalize_filter_ids(["not-a-filter"])
+        with self.assertRaises(core.RequestError):
+            core.normalize_filter_ids(["not-a-filter"])
 
     def test_options_are_validated(self):
-        options = app.normalize_options({"translation": "ebae", "fill_in_length": "12"})
+        options = core.normalize_options({"translation": "ebae", "fill_in_length": "12"})
         self.assertEqual(options["translation"], "EBAE")
         self.assertEqual(options["fill_in_length"], 12)
-        with self.assertRaises(app.RequestError):
-            app.normalize_options({"fill_in_length": 22})
-        with self.assertRaises(app.RequestError):
-            app.normalize_options({"list_mode": "unknown"})
-        with self.assertRaises(app.RequestError):
-            app.normalize_options({"fill_in_length": 1.5})
+        for value in ({"fill_in_length": 22}, {"list_mode": "unknown"}, {"fill_in_length": 1.5}):
+            with self.assertRaises(core.RequestError):
+                core.normalize_options(value)
 
     def test_diff_preview_uses_plain_backend_output(self):
-        self.assertEqual(app.normalize_preview("diff"), "plain")
+        self.assertEqual(core.normalize_preview("diff"), "plain")
 
     def test_non_loopback_server_is_rejected(self):
-        with self.assertRaises(ValueError):
-            app.make_server("0.0.0.0", 0)
+        for host in ("0.0.0.0", "192.168.1.4", "example.com"):
+            with self.assertRaises(ValueError):
+                gui_app.validate_loopback_host(host)
+        self.assertEqual(gui_app.validate_loopback_host("127.0.0.1"), "127.0.0.1")
+        self.assertEqual(gui_app.validate_loopback_host("::1"), "::1")
 
 
 class TransformationTests(unittest.TestCase):
@@ -55,8 +56,8 @@ class TransformationTests(unittest.TestCase):
                 text += "\nfiltered"
             output_path.write_text(text, encoding="utf-8")
 
-        with patch.object(app, "invoke_pandoc", fake_invoke):
-            result = app.transform_document(
+        with patch.object(core, "invoke_pandoc", fake_invoke):
+            result = core.transform_document(
                 {
                     "markdown": "hello",
                     "filters": ["lp-fix-common-file-errors"],
@@ -69,65 +70,123 @@ class TransformationTests(unittest.TestCase):
         self.assertTrue(result["filter_results"][0]["changed"])
 
     def test_download_validates_format(self):
-        with self.assertRaises(app.RequestError):
-            app.download_document({"markdown": "hello", "format": "pdf"})
+        with self.assertRaises(core.RequestError):
+            core.download_document({"markdown": "hello", "format": "pdf"})
 
     def test_utility_action_is_allowlisted(self):
-        with self.assertRaises(app.RequestError):
-            app.run_utility({"action": "not-allowed"})
+        for action in ("not-allowed", [], None):
+            with self.assertRaises(core.RequestError):
+                core.run_utility({"action": action})
+
+    def test_reference_upload_is_validated(self):
+        with self.assertRaises(core.RequestError):
+            core.write_reference(Path("/tmp"), {"name": "reference.pdf", "data_base64": "AA=="})
+        with self.assertRaises(core.RequestError):
+            core.write_reference(Path("/tmp"), {"name": "reference.odt", "data_base64": "not base64"})
 
 
-class HttpTests(unittest.TestCase):
+class NiceGuiTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.server = app.make_server("127.0.0.1", 0)
-        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
-        cls.thread.start()
-        cls.base_url = f"http://127.0.0.1:{cls.server.server_address[1]}"
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.server.shutdown()
-        cls.thread.join(timeout=5)
-        cls.server.server_close()
-
-    def request(self, path, payload=None):
-        data = None if payload is None else json.dumps(payload).encode("utf-8")
-        request = urllib.request.Request(
-            self.base_url + path,
-            data=data,
-            headers={"Content-Type": "application/json"} if data else {},
+        nicegui_app.config.add_run_config(
+            reload=False,
+            title="Large Print Studio",
+            viewport="width=device-width, initial-scale=1",
+            favicon=None,
+            dark=False,
+            language="en-US",
+            binding_refresh_interval=0.1,
+            reconnect_timeout=3.0,
+            message_history_length=1000,
+            tailwind=True,
+            prod_js=True,
+            show_welcome_message=False,
         )
-        return urllib.request.urlopen(request, timeout=5)
+        cls.client = TestClient(nicegui_app)
+
+    def request(self, method, path, payload=None, headers=None):
+        request_headers = {"host": "127.0.0.1:8765"}
+        if headers:
+            request_headers.update(headers)
+        return self.client.request(method, path, json=payload, headers=request_headers)
 
     def test_health_and_security_headers(self):
-        with self.request("/api/health") as response:
-            self.assertEqual(response.status, 200)
-            self.assertEqual(json.loads(response.read())["status"], "ok")
-            self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
-            self.assertIn("default-src 'self'", response.headers["Content-Security-Policy"])
+        response = self.request("GET", "/api/health")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "ok")
+        self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
+        self.assertIn("default-src 'self'", response.headers["Content-Security-Policy"])
+        self.assertEqual(response.headers["Cache-Control"], "no-store")
 
-    def test_index_is_served(self):
-        with self.request("/") as response:
-            body = response.read().decode("utf-8")
-            self.assertIn("Large Print Studio", body)
-            self.assertIn('role="tablist"', body)
+    def test_filter_registry_endpoint(self):
+        response = self.request("GET", "/api/filters")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()["filters"]), 14)
+        self.assertIn("large-print", response.json()["presets"])
 
-    def test_unknown_filter_returns_json_error(self):
-        with self.assertRaises(urllib.error.HTTPError) as context:
-            self.request("/api/transform", {"markdown": "hello", "filters": ["unknown"]})
-        self.assertEqual(context.exception.code, 400)
-        self.assertIn("unknown filter", context.exception.read().decode("utf-8"))
+    def test_index_has_language_landmarks_and_accessible_controls(self):
+        response = self.request("GET", "/")
+        self.assertEqual(response.status_code, 200)
+        body = response.text
+        self.assertIn('<html lang="en-US">', body)
+        self.assertIn('"tag":"header"', body)
+        self.assertIn('"tag":"main"', body)
+        self.assertIn('"tag":"footer"', body)
+        self.assertIn('"role":"tablist"', body)
+        self.assertIn('"role":"tabpanel"', body)
+        self.assertIn("Skip to main content", body)
+        self.assertIn("sandbox", body)
+        self.assertIn("aria-live", body)
+        self.assertIn("Catppuccin", body)
+
+    def test_transform_endpoint_returns_validation_errors(self):
+        response = self.request("POST", "/api/transform", {"markdown": "hello", "filters": ["unknown"]})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("unknown filter", response.json()["error"])
+
+    def test_transform_endpoint_uses_core_pipeline(self):
+        def fake_invoke(input_path, output_path, output_format, filter_ids, options, reference_path=None):
+            output_path.write_text(input_path.read_text(encoding="utf-8"), encoding="utf-8")
+
+        with patch.object(core, "invoke_pandoc", fake_invoke):
+            response = self.request("POST", "/api/transform", {"markdown": "hello", "filters": []})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["plain"], "hello")
+
+    def test_download_endpoint_returns_attachment(self):
+        with patch.object(core, "download_document", return_value=(b"document", "large-print-output.html", "text/html")):
+            response = self.request("POST", "/api/download", {"markdown": "hello"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content, b"document")
+        self.assertIn("attachment", response.headers["Content-Disposition"])
 
     def test_cross_origin_post_is_rejected(self):
-        request = urllib.request.Request(
-            self.base_url + "/api/transform",
-            data=json.dumps({"markdown": "hello"}).encode("utf-8"),
-            headers={"Content-Type": "application/json", "Origin": "https://example.com"},
+        response = self.request(
+            "POST",
+            "/api/transform",
+            {"markdown": "hello"},
+            headers={"origin": "https://example.com"},
         )
-        with self.assertRaises(urllib.error.HTTPError) as context:
-            urllib.request.urlopen(request, timeout=5)
-        self.assertEqual(context.exception.code, 400)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("cross-origin", response.json()["error"])
+        self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
+
+    def test_oversized_request_is_rejected(self):
+        response = self.client.post(
+            "/api/transform",
+            content=b"{}",
+            headers={"host": "127.0.0.1:8765", "content-length": str(core.MAX_REQUEST_BYTES + 1)},
+        )
+        self.assertEqual(response.status_code, 413)
+        self.assertIn("12 MiB", response.json()["error"])
+
+    def test_latte_stylesheet_contains_accessible_theme_rules(self):
+        stylesheet = (Path(core.ROOT) / "gui" / "latte.css").read_text(encoding="utf-8")
+        for color in ("#eff1f5", "#4c4f69", "#1e66f5", "#8839ef"):
+            self.assertIn(color, stylesheet)
+        self.assertIn(":focus-visible", stylesheet)
+        self.assertIn("prefers-reduced-motion", stylesheet)
+        self.assertIn(".lp-skip-link", stylesheet)
 
 
 PANDOC = os.environ.get("PANDOC") or shutil.which("pandoc")
@@ -137,7 +196,7 @@ PANDOC = os.environ.get("PANDOC") or shutil.which("pandoc")
 class PandocIntegrationTests(unittest.TestCase):
     def test_real_transform_and_utility(self):
         with patch.dict(os.environ, {"PANDOC": PANDOC}):
-            result = app.transform_document(
+            result = core.transform_document(
                 {
                     "markdown": "This   has a triple---dash.\n\n12\n",
                     "filters": ["lp-fix-common-file-errors", "lp-tag-reference-page-numbers"],
@@ -146,14 +205,12 @@ class PandocIntegrationTests(unittest.TestCase):
             )
             self.assertIn("triple-dash", result["plain"])
             self.assertIn("$pg12", result["plain"])
-            utility = app.run_utility(
-                {"action": "dn_text_cleanup", "input": "first\nsecond\n\nnext"}
-            )
+            utility = core.run_utility({"action": "dn_text_cleanup", "input": "first\nsecond\n\nnext"})
             self.assertEqual(utility, "first second\n\nnext")
 
     def test_real_odt_download(self):
         with patch.dict(os.environ, {"PANDOC": PANDOC}):
-            data, filename, content_type = app.download_document(
+            data, filename, content_type = core.download_document(
                 {"markdown": "# Heading\n", "format": "odt", "filters": []}
             )
         self.assertTrue(data.startswith(b"PK"))

@@ -16,9 +16,11 @@ conversion command, or follow the [end-to-end workflows](end-to-end-workflows.md
 
 ## Local GUI
 
-Use [Large Print Studio](GUI.md) to test filters interactively, inspect
-rendered/plain/diff/native previews, compare isolated filter impact, and
-download HTML, ODT, or DOCX output. The application binds only to loopback.
+Use [Large Print Studio](GUI.md) to test filters interactively with NiceGUI,
+inspect rendered/plain/diff/native previews, compare isolated filter impact,
+and download HTML, ODT, or DOCX output. The Catppuccin Latte interface includes
+keyboard navigation, ARIA attributes, tooltips, and a skip link, and the
+application binds only to loopback.
 
 ## Development
 
