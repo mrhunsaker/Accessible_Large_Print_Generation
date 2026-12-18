@@ -28,6 +28,14 @@ For Markdown, replace `input.docx` with `input.md`. Keep the page-number tag
 filter before the page-number format filter. Omit filters whose transformations
 are not wanted.
 
+## Generate an editable DOCX, ODT, or LaTeX template
+
+Use `uv run --locked python -m template_system generate` to create the bases,
+then `uv run --locked python -m template_system render input.md output.docx
+--format docx` (or `--format odt` / `--format latex`) to render. The shared
+theme defaults to 24 pt and supports 14–42 pt. See [TEMPLATES.md](TEMPLATES.md)
+for base editing and the LuaLaTeX compile command.
+
 ## Add optional transformations
 
 Add any of these filters to the command when their behavior is needed:
@@ -72,6 +80,7 @@ Run the repository smoke tests:
 ```sh
 bash pandoc/test/smoke_test.sh
 uv run --locked python -m unittest discover -s gui/tests -v
+uv run --locked python -m unittest discover -s tests -v
 ```
 
 Then inspect the generated document's reading order, headings, lists, tables,

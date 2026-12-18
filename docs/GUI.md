@@ -25,7 +25,7 @@ without the browser.
 
 ## Workspace design
 
-The interface has **three layouts**, **seven dropdowns**, **eighteen
+The interface has **three layouts**, **nine dropdowns**, **nineteen
 checkboxes**, **four preview modes**, and **five utility groups**.
 
 ### Layouts
@@ -43,7 +43,9 @@ error live regions.
 | Dropdown | Values and purpose |
 |---|---|
 | Pipeline preset | Large Print, Braille, or Custom filter selection |
-| Output format | HTML, ODT, or DOCX download |
+| Output format | HTML, ODT, DOCX, or LaTeX (LuaLaTeX-ready source) download |
+| Baseline font size | 14–42 pt, default 24 pt |
+| Template font | Atkinson Hyperlegible and other accessible font choices |
 | Translation | UEB or EBAE for braille cleanup and page tags |
 | Horizontal-list mode | Auto, Ordered, Spaced, or Tabbed |
 | Fill-in length | 1–21 underscores for exercise formatting |
@@ -52,12 +54,14 @@ error live regions.
 
 ### Checkboxes and previews
 
-Fourteen checkboxes enable individual filters in registry order. Four
-accessibility checkboxes control auto-run, change highlighting, warnings, and
-reduced motion. The preview radio group offers Rendered, Plain text, Diff, and
-Native AST. The five utility groups expose the pure Lua modules for XML page
-tags, text cleanup, symbols and fractions, page-number tools, and string
-formatting.
+Fourteen checkboxes enable individual filters in registry order. The editable
+template checkbox selects the generated theme instead of the legacy reference
+path; its font-size and font-family dropdowns configure DOCX, ODT, and LaTeX
+downloads. Four accessibility checkboxes control auto-run, change highlighting,
+warnings, and reduced motion. The preview radio group offers Rendered, Plain
+text, Diff, and Native AST. The five utility groups expose the pure Lua modules
+for XML page tags, text cleanup, symbols and fractions, page-number tools, and
+string formatting.
 
 ## Catppuccin Latte theme
 
@@ -81,10 +85,11 @@ The browser sends Markdown, selected filter IDs, and validated options to
 4. returns HTML, plain text, an optional native AST, a unified diff, warnings,
    and isolated per-filter diffs
 
-`POST /api/download` creates HTML, ODT, or DOCX output. `POST
-/api/utilities` runs an allowlisted Lua module action. `GET /api/filters`
-provides the registry and presets, and `GET /api/health` provides a health
-check.
+`POST /api/download` creates HTML, ODT, DOCX, or LaTeX output. Template-enabled
+ODT/DOCX downloads and all LaTeX downloads use `template_system`; LaTeX files
+can be compiled with LuaLaTeX. `POST /api/utilities` runs an allowlisted Lua
+module action. `GET /api/filters` provides the registry, presets, and template
+font defaults, and `GET /api/health` provides a health check.
 
 The GUI disables raw HTML and smart typography for deterministic filter
 testing. Rendered previews use a sandboxed iframe and a restrictive CSP.
@@ -113,10 +118,12 @@ The GUI is the first stage of the accessibility implementation plan:
 ```sh
 uv sync --locked
 uv run --locked python -m unittest discover -s gui/tests -v
+uv run --locked python -m unittest discover -s tests -v
 bash pandoc/test/smoke_test.sh
 ```
 
 The GUI tests cover validation, loopback binding, security headers, NiceGUI
 page landmarks and ARIA state, Latte styles, real Pandoc transformations, ODT
-downloads, and Lua utilities. See [ACCESSIBILITY.md](ACCESSIBILITY.md) for the
-manual review checklist.
+and LaTeX downloads, template options, and Lua utilities. The template tests
+inspect DOCX/ODT XML and generated LaTeX. See [ACCESSIBILITY.md](ACCESSIBILITY.md)
+for the manual review checklist and [TEMPLATES.md](TEMPLATES.md) for base editing.

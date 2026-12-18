@@ -17,17 +17,20 @@
 
 ---
 A Pandoc-based pipeline for producing accessible large-print documents. The
-project uses Lua filters to normalize source text and a checked-in reference
-document to carry the large-print fonts, spacing, page geometry, and
-accessibility styles. All reusable text transformations are kept as individual Lua filters or
-Lua modules under `pandoc/`.
+project uses Lua filters to normalize source text and editable DOCX, ODT, and
+LaTeX templates to carry large-print fonts, spacing, page geometry, and
+accessibility styles. All reusable text transformations are kept as individual
+Lua filters or Lua modules under `pandoc/`.
 
 ## Requirements
 
 - [Pandoc 3.15 or newer](https://pandoc.org/install.html) with Lua filter
   support (`pandoc --version` should include `+lua`). CI installs Pandoc 3.15.
-- `reference-doc/LargePrintTemplate-reference.odt`, which is checked in and
-  does not need to be rebuilt for normal use.
+- `reference-doc/LargePrintTemplate-reference.odt` for the legacy reference
+  path, plus the generated bases under `templates/` for the editable template
+  system. The default template baseline is 24 pt (14–42 pt is supported).
+- LuaLaTeX when compiling the generated LaTeX source to PDF; it is not needed
+  for DOCX or ODT output.
 - Python 3.10+ for the optional local GUI and its tests (CI uses Python 3.12;
   see `pyproject.toml` for the declared `>=3.10,<4` range).
 - [uv](https://docs.astral.sh/uv/) for reproducible Python environments.
@@ -48,8 +51,8 @@ uv run --locked python gui/app.py
 ```
 
 Open `http://127.0.0.1:8765/`. The NiceGUI interface provides Markdown input,
-fourteen filter checkboxes, seven dropdowns, four preview modes, isolated
-filter impact, downloads, and Lua utility tools. It uses the Catppuccin Latte
+fourteen filter checkboxes, template/font dropdowns, four preview modes, isolated
+filter impact, HTML/ODT/DOCX/LaTeX downloads, and Lua utility tools. It uses the Catppuccin Latte
 color scheme, keyboard-navigable controls, ARIA labels and live regions,
 tooltips, and a skip link, and refuses non-loopback bind addresses. See
 [the GUI guide](docs/GUI.md) and [security policy](SECURITY.md).
@@ -71,6 +74,21 @@ pandoc input.docx -o output.odt \
 Use `input.md` in place of `input.docx` for Markdown input. The output format
 can be changed to another Pandoc-supported format when a reference document
 for that format is available.
+
+For the editable cross-format templates, use the template CLI instead:
+
+```sh
+uv run --locked python -m template_system generate
+uv run --locked python -m template_system render input.md output.docx --format docx
+uv run --locked python -m template_system render input.md output.odt --format odt
+uv run --locked python -m template_system render input.md output.tex --format latex
+```
+
+The theme is in `templates/theme.json`; the default baseline is 24 pt and can
+be set from 14 through 42 pt. LaTeX output is compiled with LuaLaTeX, for
+example `TEXINPUTS="$PWD/templates/latex:" lualatex output.tex`. See
+[the template guide](docs/TEMPLATES.md) for base editing, fonts, colors, and
+the complete formatting contract.
 
 Filter order matters:
 
@@ -153,17 +171,21 @@ the repository root:
 uv sync --locked
 bash pandoc/test/smoke_test.sh
 uv run --locked python -m unittest discover -s gui/tests -v
+uv run --locked python -m unittest discover -s tests -v
 ```
 
 The Pandoc test script checks representative text, list, page-number, math, fraction,
-spelling-list, and exercise transformations. It does not certify braille
-translation or every source format; review production documents with the
-appropriate accessibility or braille expert.
+spelling-list, and exercise transformations. The template suite inspects DOCX
+and ODT package XML and generated LaTeX; CI also compiles a LaTeX fixture with
+LuaLaTeX. These checks do not certify braille translation or every source
+format; review production documents with the appropriate accessibility or
+braille expert.
 
 ## Documentation
 
 - [Project overview](docs/index.md)
 - [Local GUI guide](docs/GUI.md)
+- [Editable DOCX, ODT, and LaTeX templates](docs/TEMPLATES.md)
 - [Accessibility guide](docs/ACCESSIBILITY.md)
 - [End-to-end workflows](docs/end-to-end-workflows.md)
 - [Pipelines and decision points](docs/pipelines.md)

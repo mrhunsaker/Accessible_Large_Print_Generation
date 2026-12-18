@@ -29,7 +29,11 @@ Run all checks:
 ```sh
 bash pandoc/test/smoke_test.sh
 uv run --locked python -m unittest discover -s gui/tests -v
+uv run --locked python -m unittest discover -s tests -v
 ```
+
+LuaLaTeX is required only for the optional local PDF compile check; CI performs
+that compile in the `latex-template` job.
 
 For a documentation build, install the docs group and run Zensical:
 
@@ -66,8 +70,10 @@ See [CODE_STYLE.md](CODE_STYLE.md) for formatting and implementation conventions
   not permit arbitrary environment variables or shell commands.
 - Document AST limitations rather than replacing unsupported operations with
   no-op functions.
-- Add fixtures under `pandoc/test/` and API/integration coverage under
-  `gui/tests/`.
+- Add fixtures under `pandoc/test/`, API/integration coverage under
+  `gui/tests/`, and template package/render coverage under `tests/`.
+- Keep `templates/theme.json` as the shared default and document any optional
+  `base.docx`, `base.odt`, `base.sty`, or `base.tex` editing workflow.
 
 ## Accessibility
 

@@ -1,0 +1,33 @@
+{
+  "name": "large-print",
+  "base_font_pt": 24,
+  "font_family": "Atkinson Hyperlegible",
+  "font_families": [
+    "Atkinson Hyperlegible",
+    "Verdana",
+    "Tahoma",
+    "Arial",
+    "Liberation Sans",
+    "DejaVu Sans",
+    "Noto Sans"
+  ],
+  "page": {
+    "width_in": 8.5,
+    "height_in": 11.0,
+    "margin_in": 0.5
+  },
+  "colors": {
+    "text": "#000000",
+    "reference_pink": "#F4A3D4",
+    "caption_yellow": "#FFFF5B",
+    "table_stripe": "#EAF2F8"
+  },
+  "scale": {
+    "body": 1.0,
+    "heading1": 1.25,
+    "heading2": 1.15,
+    "heading3": 1.05,
+    "caption": 0.75,
+    "reference_page": 0.67
+  }
+}

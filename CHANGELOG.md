@@ -18,8 +18,14 @@ here until a release is prepared.
 - Extracted Pandoc/Lua backend in `gui/core.py` and NiceGUI API/page regression
   tests.
 - README shields.io badges and expanded project documentation.
-- Mermaid diagrams for command-line, GUI, and filter-selection pipelines and
-  decision points.
+- Mermaid diagrams for command-line, GUI, template, and filter-selection
+  pipelines and decision points.
+- Editable DOCX, ODT, and LaTeX template generation with a shared theme,
+  14–42 pt baseline sizing (24 pt default), accessible font choices, striped
+  full-width tables, yellow figure captions, chapter-only running headers,
+  footer page numbers, and pink print-reference-page formatting.
+- LuaLaTeX-ready Pandoc templates and a CI compile check, plus template
+  regression tests and GUI template/font controls and LaTeX downloads.
 - Contributing, security-policy, changelog, code-style, GUI, and accessibility
   guidance.
 
@@ -28,7 +34,7 @@ here until a release is prepared.
 - Required and tested Pandoc 3.15 in CI and refreshed the README badges and
   dependency documentation for the uv-managed NiceGUI 3.19.0 setup.
 - Migrated Python dependency management to uv with `pyproject.toml` and
-  `uv.lock`, configured Dependabot for uv, updated NiceGUI to 3.12.0, and raised
+  `uv.lock`, configured Dependabot for uv, updated NiceGUI to 3.19.0, and raised
   the GUI Python requirement to 3.10+.
 - Replaced the static frontend with NiceGUI and added GUI dependencies to CI.
 - Replaced LibreOffice macro testing with Pandoc and GUI test coverage in CI.
@@ -43,6 +49,8 @@ here until a release is prepared.
   or duplicate badges, and link only existing project documentation.
 - Refreshed README, contributor, and security dependency information for the
   uv-managed NiceGUI 3.19.0 and Python 3.10+ setup.
+- Corrected DOCX color values and custom-style registration, preserved editable
+  reference bases, and added Pandoc 3.15 LaTeX compatibility definitions.
 
 ### Removed
 

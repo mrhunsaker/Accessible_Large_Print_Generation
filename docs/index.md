@@ -2,8 +2,8 @@
 
 This project is a Pandoc and Lua implementation of large-print document
 preparation. It combines text-normalization filters with a checked-in
-reference ODT that supplies fonts, spacing, page geometry, and accessibility
-styles.
+reference ODT and editable DOCX/ODT/LaTeX templates that supply fonts, spacing,
+page geometry, and accessibility styles.
 
 The project no longer includes a Python/UNO macro package or LibreOffice
 integration. Reusable functions are available as individual files in
@@ -19,14 +19,16 @@ or open the [pipeline and decision diagrams](pipelines.md).
 
 Use [Large Print Studio](GUI.md) to test filters interactively with NiceGUI,
 inspect rendered/plain/diff/native previews, compare isolated filter impact,
-and download HTML, ODT, or DOCX output. The Catppuccin Latte interface includes
+and download HTML, ODT, DOCX, or LaTeX output. The Catppuccin Latte interface includes
 keyboard navigation, ARIA attributes, tooltips, and a skip link, and the
 application binds only to loopback.
 
 ## Development
 
+- [Editable templates](TEMPLATES.md) — DOCX, ODT, and LuaLaTeX bases, the
+  14–42 pt theme, and manual base editing.
 - [Pipelines and decision points](pipelines.md) — Mermaid diagrams for Pandoc,
-  NiceGUI, and filter-selection flows.
+  NiceGUI, templates, and filter-selection flows.
 - [Accessibility guide](ACCESSIBILITY.md) — GUI and generated-document
   acceptance criteria.
 - [Command map](COMMAND_MAP.md) — original commands and their Pandoc/Lua

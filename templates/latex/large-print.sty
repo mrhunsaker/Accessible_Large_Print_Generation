@@ -1,0 +1,81 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{large-print}
+\RequirePackage{fontspec}
+\RequirePackage{xcolor}
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage{longtable,booktabs,array}
+\RequirePackage{tabularx}
+\RequirePackage{colortbl}
+\RequirePackage{graphicx}
+\RequirePackage{calc}
+\RequirePackage{etoolbox}
+\RequirePackage{caption}
+\RequirePackage{soul}
+\RequirePackage{hyperref}
+\geometry{paperwidth=8.5in,paperheight=11.0in,margin=0.5in}
+\definecolor{referencepink}{HTML}{F4A3D4}
+\definecolor{captionyellow}{HTML}{FFFF5B}
+\definecolor{tablestripe}{HTML}{EAF2F8}
+\definecolor{lptext}{HTML}{000000}
+\newcounter{none}
+\newcommand{\LPBaseFontSize}{24}
+\AtBeginDocument{\color{lptext}\fontsize{24pt}{29pt}\selectfont}
+\IfFontExistsTF{Atkinson Hyperlegible}{\setmainfont{Atkinson Hyperlegible}}{\IfFontExistsTF{DejaVu Sans}{\setmainfont{DejaVu Sans}}{\setmainfont{Latin Modern Roman}}}
+\titleformat{\chapter}[block]{\fontsize{30pt}{36pt}\selectfont\bfseries}{\thechapter}{0.5em}{}
+\titleformat{\section}[block]{\fontsize{28pt}{34pt}\selectfont\bfseries}{\thesection}{0.5em}{}
+\titleformat{\subsection}[block]{\fontsize{25pt}{30pt}\selectfont\bfseries}{\thesubsection}{0.5em}{}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.12in}
+\setlength{\emergencystretch}{3em}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{#1}}
+\renewcommand{\sectionmark}[1]{}
+\renewcommand{\subsectionmark}[1]{}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyhead[L]{\leftmark}%
+  \fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+\pagestyle{fancy}
+\makeatletter
+\newsavebox\lp@pandoc@box
+\providecommand*\pandocbounded[1]{%
+  \sbox\lp@pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\lp@pandoc@box+\dp\lp@pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\lp@pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\lp@pandoc@box}%
+  \else\usebox{\lp@pandoc@box}%
+  \fi
+}
+\makeatother
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\newcommand{\PrintReferencePage}[1]{%
+  \par\noindent
+  \fcolorbox{referencepink}{referencepink}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{#1\hfill#1}%
+  }\par}
+\DeclareCaptionFormat{yellow}{%
+  \colorbox{captionyellow}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1#2#3}%
+  }%
+}
+\captionsetup[figure]{format=yellow}
+\AtBeginEnvironment{longtable}{%
+  \rowcolors{2}{tablestripe}{white}%
+  \setlength{\LTleft}{0pt}%
+  \setlength{\LTright}{0pt}%
+}
+\AtBeginEnvironment{tabular}{\rowcolors{2}{tablestripe}{white}}
+\AtBeginEnvironment{tabularx}{\rowcolors{2}{tablestripe}{white}}
+\hypersetup{hidelinks}
+\urlstyle{same}

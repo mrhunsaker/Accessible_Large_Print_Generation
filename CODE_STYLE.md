@@ -8,7 +8,8 @@ for editors that support it.
 
 - Use UTF-8, LF line endings, and a final newline.
 - Keep changes focused and follow the surrounding file's conventions.
-- Do not add generated files, credentials, or unrelated formatting churn.
+- Do not add caches, credentials, or unrelated formatting churn. The documented
+  files under `templates/` are intentional editable template artifacts.
 - Use descriptive names and keep functions small enough to review and test.
 - Document behavior and limitations in Markdown or meaningful docstrings,
   not through commented-out code.
@@ -22,8 +23,11 @@ for editors that support it.
   classes, and constant uppercase names.
 - Use argument arrays for subprocesses and never interpolate user input into
   a shell command.
-- Run `uv run --locked python -m unittest discover -s gui/tests -v` after
-  backend changes.
+- Run `uv run --locked python -m unittest discover -s gui/tests -v` and
+  `uv run --locked python -m unittest discover -s tests -v` after backend or
+  template changes.
+- Keep template theme values in `templates/theme.json`; use the standard
+  library only for the template package and preserve Python 3.10 compatibility.
 
 ## Lua
 
