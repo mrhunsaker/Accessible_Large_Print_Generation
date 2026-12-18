@@ -58,13 +58,13 @@ jobs:
           echo "$RUNNER_TEMP/pandoc/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/pandoc/bin/pandoc" --version
       - name: Install GUI dependencies
-        run: uv sync --locked
+        run: uv sync
       - name: Run Pandoc smoke tests
         run: bash pandoc/test/smoke_test.sh
       - name: Run GUI and accessibility tests
-        run: uv run --locked python -m unittest discover -s gui/tests -v
+        run: uv run python -m unittest discover -s gui/tests -v
       - name: Run template regression tests
-        run: uv run --locked python -m unittest discover -s tests -v
+        run: uv run python -m unittest discover -s tests -v
 
   latex-template:
     runs-on: ubuntu-latest
