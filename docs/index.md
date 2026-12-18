@@ -12,7 +12,8 @@ integration. Reusable functions are available as individual files in
 ## Use the pipeline
 
 See the [README](https://github.com/mrhunsaker/LargePrintText_LuaSystem/blob/master/README.md) for installation requirements and the complete
-conversion command, or follow the [end-to-end workflows](end-to-end-workflows.md).
+conversion command, follow the [end-to-end workflows](end-to-end-workflows.md),
+or open the [pipeline and decision diagrams](pipelines.md).
 
 ## Local GUI
 
@@ -24,6 +25,8 @@ application binds only to loopback.
 
 ## Development
 
+- [Pipelines and decision points](pipelines.md) — Mermaid diagrams for Pandoc,
+  NiceGUI, and filter-selection flows.
 - [Accessibility guide](ACCESSIBILITY.md) — GUI and generated-document
   acceptance criteria.
 - [Command map](COMMAND_MAP.md) — original commands and their Pandoc/Lua

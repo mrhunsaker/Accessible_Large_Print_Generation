@@ -1,5 +1,5 @@
 site_name: LargePrintText_LuaSystem
-site_description: Initial project documentation.
+site_description: Pandoc and Lua tools for accessible large-print documents.
 repo_url: https://github.com/mrhunsaker/LargePrintText_LuaSystem
 
 theme:
