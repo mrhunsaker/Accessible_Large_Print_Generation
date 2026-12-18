@@ -39,6 +39,8 @@ here until a release is prepared.
 
 - Corrected README shields.io badges to use this repository, remove unrelated
   or duplicate badges, and link only existing project documentation.
+- Refreshed README, contributor, and security dependency information for the
+  uv-managed NiceGUI 3.19.0 and Python 3.10+ setup.
 
 ### Removed
 

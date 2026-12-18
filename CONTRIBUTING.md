@@ -7,10 +7,10 @@ accessibility, keep transformations reviewable, and include regression tests.
 
 Requirements:
 
-- Python 3.9–3.13 for the local GUI and its tests (a GUI dependency is not
-  yet compatible with Python 3.14)
+- Python 3.10+ for the local GUI and its tests (CI uses Python 3.12; see
+  `pyproject.toml` for the declared version range)
 - Pandoc 2.19 or newer with Lua support
-- NiceGUI 3.12.0 from `pyproject.toml` and `uv.lock`
+- NiceGUI 3.19.0 from `pyproject.toml` and `uv.lock`
 - A POSIX shell for the Pandoc smoke-test script
 
 From the repository root, install the locked dependencies and start the
