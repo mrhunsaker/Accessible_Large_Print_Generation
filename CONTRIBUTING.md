@@ -1,0 +1,75 @@
+# Contributing
+
+Thank you for contributing to Large Print Text. Contributions should preserve
+accessibility, keep transformations reviewable, and include regression tests.
+
+## Development setup
+
+Requirements:
+
+- Python 3.9 or newer for the local GUI and its tests
+- Pandoc 2.19 or newer with Lua support
+- A POSIX shell for the Pandoc smoke-test script
+
+No Python packages are required by the GUI or its test suite. From the
+repository root:
+
+```sh
+python3 gui/app.py
+```
+
+Open the loopback address printed by the command, normally
+`http://127.0.0.1:8765/`. The server refuses non-loopback bind addresses.
+
+Run all checks:
+
+```sh
+bash pandoc/test/smoke_test.sh
+python3 -m unittest discover -s gui/tests -v
+```
+
+If Pandoc is installed in a non-standard location, set `PANDOC` to its
+executable path before running the tests.
+
+## Branch and pull request workflow
+
+1. Create a task branch from the current default branch.
+2. Keep each change focused and preserve unrelated work.
+3. Add or update tests for behavior changes.
+4. Update README, documentation, changelog, and security guidance when the
+   change affects users or deployment.
+5. Open a draft pull request and request review when it is ready.
+
+See [CODE_STYLE.md](CODE_STYLE.md) for formatting and implementation conventions.
+
+## Lua filters and modules
+
+- Keep each transformation in an individual file under `pandoc/filters/` or
+  `pandoc/lua/`.
+- Use the existing filter registry in `gui/app.py` when adding a GUI-enabled
+  filter.
+- Preserve documented defaults. GUI-only options must be allowlisted and must
+  not permit arbitrary environment variables or shell commands.
+- Document AST limitations rather than replacing unsupported operations with
+  no-op functions.
+- Add fixtures under `pandoc/test/` and API/integration coverage under
+  `gui/tests/`.
+
+## Accessibility
+
+GUI changes must remain keyboard operable and use semantic HTML controls,
+visible focus, associated labels, status live regions, sufficient contrast,
+and reflow at narrow widths. Generated-document changes must consider heading
+structure, lists, tables, alternative text, reading order, contrast, and
+large-print presentation.
+
+Run the static accessibility tests and perform manual keyboard and
+screen-reader review for interaction changes. See
+[docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
+
+## Documentation and security
+
+Update the relevant documentation when adding features or changing commands.
+Read [SECURITY.md](SECURITY.md) before changing the server, file handling, or
+subprocess behavior. Add an entry to [CHANGELOG.md](CHANGELOG.md) for user-
+facing changes.

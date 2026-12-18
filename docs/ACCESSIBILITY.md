@@ -1,0 +1,59 @@
+# Accessibility guide
+
+Accessibility is an acceptance requirement for both the GUI and the documents
+it produces. Automated checks supplement, but do not replace, review with
+assistive-technology users and accessibility or braille experts.
+
+## GUI acceptance criteria
+
+- Target [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/).
+- Provide semantic landmarks, a logical heading hierarchy, and a skip link.
+- Use native buttons, checkboxes, radios, selects, text areas, and disclosure
+  widgets with associated labels.
+- Support all functionality by keyboard, with visible focus and no traps.
+- Use arrow-key navigation for the three layout tabs.
+- Announce pipeline and utility status through polite live regions and errors
+  through an alert region.
+- Maintain text contrast of at least 4.5:1 for normal text and 3:1 for large
+  text and meaningful graphical controls.
+- Do not communicate filter status by color alone.
+- Support 200% zoom, narrow-screen reflow, high contrast, dark mode, and
+  reduced motion.
+- Sandbox rendered previews and keep scripts external and CSP-compliant.
+
+Run the static checks:
+
+```sh
+python3 -m unittest discover -s gui/tests -v
+```
+
+Manually test keyboard-only operation and current versions of NVDA with
+Firefox or Chrome, JAWS with Chrome, and VoiceOver with Safari where
+available. Test browser zoom at 200% and a narrow viewport.
+
+## Generated-document criteria
+
+Review the output for:
+
+- meaningful heading hierarchy and reading order
+- semantic lists, table headers, links, and language metadata
+- alternative text for informative images and marked decorative images
+- sufficient contrast and the intended large-print font and spacing
+- usable page geometry, reference-page numbers, and navigation
+- correct list and exercise structure
+- braille-specific review when DBT/UEB/EBAE output is intended
+
+A successful Pandoc conversion or green test suite does not certify accessible
+or braille-correct output. Inspect the final file in the intended reader and
+keep a reviewed copy separate from the source.
+
+## Regression coverage
+
+- `gui/tests/test_static.py` checks landmarks, labels, dropdowns, preview
+  modes, live regions, sandboxing, and external scripts.
+- `gui/tests/test_app.py` checks validation, loopback security, HTTP behavior,
+  real Pandoc transformations, downloads, and Lua utilities.
+- `pandoc/test/smoke_test.sh` checks representative filter transformations.
+
+Add manual accessibility notes to pull requests when interaction or generated
+document behavior changes.

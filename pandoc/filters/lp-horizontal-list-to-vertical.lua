@@ -23,17 +23,17 @@ SCOPE FOR THIS BATCH FILTER
 Unlike the interactive macro, a Pandoc filter has no user to ask "which
 paragraph, which list type?" -- it runs over the whole document. Blindly
 splitting on *every* space, or on every tab, would wreck ordinary prose. So
-this filter only auto-detects and converts the "Ordered List" case: a
-paragraph containing two or more sequential markers of the same family
+in auto mode this filter auto-detects and converts the "Ordered List" case: a
+paragraph containing at least three sequential markers of the same family
 (letters a./b./c./... , or numbers 1)/2)/3)/...). That pattern essentially
 never occurs by accident in ordinary prose, so it's safe to run over an
 entire document unattended.
 
-"Spaced List" (bare words separated by runs of spaces/tabs with no letter
-markers) and "Tabbed List" modes require knowing *which* paragraph the user
-means. Their explicit string-based helpers are retained in
-pandoc/lua/lp_formatting_tools.lua; this filter only auto-detects ordered
-lists.
+The LP_LIST_MODE environment option can explicitly select ordered, spaced, or
+tabbed conversion for a caller who intends the whole-document transformation.
+Auto mode retains the safe ordered detection. Pandoc's Markdown reader
+normalizes literal tabs to spaces, so tabbed input needs explicit review or
+the string helper in pandoc/lua/lp_formatting_tools.lua.
 
 Sorting: the original defaults to "Sort in Ascending Order" (checkbox
 checked). Since markers found by this filter are already, by construction,
@@ -48,6 +48,7 @@ source lines -- so we do sort by marker value, matching the default.
 -- non-breaking space fused to the following word, which Pandoc's own
 -- markdown reader produces to avoid list-continuation ambiguity).
 local NBSP = "\194\160"
+local LIST_MODE = (os.getenv("LP_LIST_MODE") or "auto"):lower()
 
 local function match_marker(text)
     local marker, rest = text:match("^(%a%a?[%.%)])(.*)$")
@@ -169,8 +170,58 @@ local function build_vertical_paras(segments, sort_ascending)
     return blocks
 end
 
+local function build_text_paras(lines)
+    local blocks = pandoc.List()
+    for _, line in ipairs(lines) do
+        if line ~= "" then
+            blocks:insert(pandoc.Para({ pandoc.Str(line) }))
+        end
+    end
+    return blocks
+end
+
+local function explicit_lines(text)
+    local lines = {}
+    if LIST_MODE == "spaced" then
+        for word in text:gmatch("[^%s]+") do
+            lines[#lines + 1] = word
+        end
+    elseif LIST_MODE == "tabbed" then
+        local start = 1
+        while true do
+            local tab = text:find("\t", start, true)
+            if not tab then
+                local final = text:sub(start)
+                if final ~= "" then
+                    lines[#lines + 1] = final
+                end
+                break
+            end
+            local segment = text:sub(start, tab - 1)
+            if segment ~= "" then
+                lines[#lines + 1] = segment
+            end
+            start = tab + 1
+        end
+    end
+    if #lines < 2 then
+        return nil
+    end
+    return lines
+end
+
 local function try_convert_block(block)
     if block.t ~= "Para" and block.t ~= "Plain" then
+        return nil
+    end
+    if LIST_MODE == "spaced" or LIST_MODE == "tabbed" then
+        local lines = explicit_lines(pandoc.utils.stringify(block))
+        if lines then
+            return build_text_paras(lines)
+        end
+        return nil
+    end
+    if LIST_MODE ~= "auto" and LIST_MODE ~= "ordered" then
         return nil
     end
     local segments = split_on_markers(pandoc.List(block.content))
@@ -219,6 +270,9 @@ end
 -- was added -- see git history / docs/FINDINGS.md if this repo tracks
 -- that, or just: don't remove this without re-testing sample.md.
 function OrderedList(el)
+    if LIST_MODE ~= "auto" and LIST_MODE ~= "ordered" then
+        return nil
+    end
     if #el.content ~= 1 then
         return nil
     end

@@ -1,5 +1,12 @@
 # End-to-end Pandoc workflows
 
+## Test interactively with Large Print Studio
+
+Run `python3 gui/app.py` from the repository root and open the loopback address
+printed by the command. The [GUI guide](GUI.md) describes the filter controls,
+preview modes, utility tools, security boundary, and source-format limitations.
+The GUI uses the same filters as the command-line workflow below.
+
 ## Convert DOCX or Markdown to ODT
 
 Prerequisites are Pandoc with Lua support and the checked-in
@@ -62,6 +69,7 @@ Run the repository smoke tests:
 
 ```sh
 bash pandoc/test/smoke_test.sh
+python3 -m unittest discover -s gui/tests -v
 ```
 
 Then inspect the generated document's reading order, headings, lists, tables,
