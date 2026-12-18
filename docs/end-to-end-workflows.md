@@ -10,6 +10,9 @@ as the command-line workflow below.
 
 ## Convert DOCX or Markdown to ODT
 
+The [command-line pipeline diagram](pipelines.md#command-line-conversion-pipeline)
+shows filter selection, output-format decisions, and reference-document handling.
+
 Prerequisites are Pandoc with Lua support and the checked-in
 `reference-doc/LargePrintTemplate-reference.odt`.
 

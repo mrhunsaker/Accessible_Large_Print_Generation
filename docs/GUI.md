@@ -69,6 +69,9 @@ motion disables non-essential animation and transitions.
 
 ## Filter pipeline
 
+The [GUI transformation and decision diagram](pipelines.md#gui-transformation-and-preview-pipeline)
+summarizes validation, previews, warnings, and download decisions.
+
 The browser sends Markdown, selected filter IDs, and validated options to
 `POST /api/transform`. The server:
 

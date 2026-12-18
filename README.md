@@ -168,6 +168,7 @@ appropriate accessibility or braille expert.
 - [Local GUI guide](docs/GUI.md)
 - [Accessibility guide](docs/ACCESSIBILITY.md)
 - [End-to-end workflows](docs/end-to-end-workflows.md)
+- [Pipelines and decision points](docs/pipelines.md)
 - [Command map](docs/COMMAND_MAP.md)
 - [Source findings and limitations](docs/FINDINGS.md)
 - [Contributing](CONTRIBUTING.md)

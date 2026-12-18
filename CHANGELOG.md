@@ -18,6 +18,8 @@ here until a release is prepared.
 - Extracted Pandoc/Lua backend in `gui/core.py` and NiceGUI API/page regression
   tests.
 - README shields.io badges and expanded project documentation.
+- Mermaid diagrams for command-line, GUI, and filter-selection pipelines and
+  decision points.
 - Contributing, security-policy, changelog, code-style, GUI, and accessibility
   guidance.
 
