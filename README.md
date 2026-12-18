@@ -19,10 +19,7 @@
 A Pandoc-based pipeline for producing accessible large-print documents. The
 project uses Lua filters to normalize source text and a checked-in reference
 document to carry the large-print fonts, spacing, page geometry, and
-accessibility styles.
-
-The former Python/UNO macro package and its LibreOffice integration have been
-removed. Reusable text transformations are kept as individual Lua filters or
+accessibility styles. All reusable text transformations are kept as individual Lua filters or
 Lua modules under `pandoc/`.
 
 ## Requirements
