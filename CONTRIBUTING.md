@@ -9,17 +9,17 @@ Requirements:
 
 - Python 3.9 or newer for the local GUI and its tests
 - Pandoc 2.19 or newer with Lua support
+- NiceGUI 2.24.2 from `requirements-gui.txt`
 - A POSIX shell for the Pandoc smoke-test script
 
-No Python packages are required by the GUI or its test suite. From the
-repository root:
+From the repository root, install the GUI dependency and start the application:
 
 ```sh
+python3 -m pip install -r requirements-gui.txt
 python3 gui/app.py
 ```
 
-Open the loopback address printed by the command, normally
-`http://127.0.0.1:8765/`. The server refuses non-loopback bind addresses.
+Open `http://127.0.0.1:8765/`. The server refuses non-loopback bind addresses.
 
 Run all checks:
 
@@ -27,6 +27,9 @@ Run all checks:
 bash pandoc/test/smoke_test.sh
 python3 -m unittest discover -s gui/tests -v
 ```
+
+The GUI tests use NiceGUI's FastAPI test client and include real Pandoc
+integration tests when `PANDOC` or `pandoc` is available.
 
 If Pandoc is installed in a non-standard location, set `PANDOC` to its
 executable path before running the tests.
@@ -46,7 +49,7 @@ See [CODE_STYLE.md](CODE_STYLE.md) for formatting and implementation conventions
 
 - Keep each transformation in an individual file under `pandoc/filters/` or
   `pandoc/lua/`.
-- Use the existing filter registry in `gui/app.py` when adding a GUI-enabled
+- Use the existing filter registry in `gui/core.py` when adding a GUI-enabled
   filter.
 - Preserve documented defaults. GUI-only options must be allowlisted and must
   not permit arbitrary environment variables or shell commands.
@@ -63,8 +66,8 @@ and reflow at narrow widths. Generated-document changes must consider heading
 structure, lists, tables, alternative text, reading order, contrast, and
 large-print presentation.
 
-Run the static accessibility tests and perform manual keyboard and
-screen-reader review for interaction changes. See
+Run the NiceGUI and accessibility regression tests and perform manual keyboard
+and screen-reader review for interaction changes. See
 [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
 
 ## Documentation and security

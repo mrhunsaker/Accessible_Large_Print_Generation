@@ -4,6 +4,8 @@
 [![Documentation](https://img.shields.io/github/actions/workflow/status/mrhunsaker/LargePrintText_LuaSystem/docs.yml?branch=master&label=docs)](https://github.com/mrhunsaker/LargePrintText_LuaSystem/actions)
 [![Pandoc](https://img.shields.io/badge/Pandoc-%E2%89%A5%202.19-2E8B57)](https://pandoc.org/)
 [![Lua filters](https://img.shields.io/badge/Lua-Pandoc%20filters-2C2D72)](https://pandoc.org/lua-filters/)
+[![NiceGUI](https://img.shields.io/badge/NiceGUI-2.24.2-1E66F5)](https://nicegui.io/)
+[![Catppuccin Latte](https://img.shields.io/badge/Catppuccin-Latte-8839EF)](https://catppuccin.com/)
 [![Issues](https://img.shields.io/github/issues/mrhunsaker/LargePrintText_LuaSystem)](https://github.com/mrhunsaker/LargePrintText_LuaSystem/issues)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-2E8B57)](https://github.com/mrhunsaker/LargePrintText_LuaSystem/pulls)
 [![Last commit](https://img.shields.io/github/last-commit/mrhunsaker/LargePrintText_LuaSystem)](https://github.com/mrhunsaker/LargePrintText_LuaSystem/commits/master)
@@ -23,25 +25,28 @@ Lua modules under `pandoc/`.
   include `+lua`).
 - `reference-doc/LargePrintTemplate-reference.odt`, which is checked in and
   does not need to be rebuilt for normal use.
-- Python 3.9+ only for the optional local GUI and its tests.
+- Python 3.9+ for the optional local GUI and its tests.
+- NiceGUI 2.24.2, pinned in `requirements-gui.txt`, for the local interface.
 
-No third-party Python package, word-processor macro runtime, or Microsoft Word
-is needed by the conversion pipeline or GUI.
+The conversion pipeline itself needs only Pandoc and Lua. The GUI additionally
+uses NiceGUI; no word-processor macro runtime or Microsoft Word is needed.
 
 ## Local accessible GUI
 
-Start the loopback-only Large Print Studio application:
+Install the pinned GUI dependency and start the loopback-only Large Print
+Studio application:
 
 ```sh
+python3 -m pip install -r requirements-gui.txt
 python3 gui/app.py
 ```
 
-Open the address printed by the command, normally
-`http://127.0.0.1:8765/`. The GUI provides Markdown input, fourteen filter
-checkboxes, seven dropdowns, four preview modes, isolated filter impact,
-downloads, and Lua utility tools. It uses no third-party Python packages and
-refuses non-loopback bind addresses. See [the GUI guide](docs/GUI.md) and
-[security policy](SECURITY.md).
+Open `http://127.0.0.1:8765/`. The NiceGUI interface provides Markdown input,
+fourteen filter checkboxes, seven dropdowns, four preview modes, isolated
+filter impact, downloads, and Lua utility tools. It uses the Catppuccin Latte
+color scheme, keyboard-navigable controls, ARIA labels and live regions,
+tooltips, and a skip link, and refuses non-loopback bind addresses. See
+[the GUI guide](docs/GUI.md) and [security policy](SECURITY.md).
 
 ## Convert a document
 
@@ -135,9 +140,11 @@ this limitation in [docs/COMMAND_MAP.md](docs/COMMAND_MAP.md).
 
 ## Tests
 
-Run the Pandoc and GUI test suites from the repository root:
+Install the GUI test dependency and run the Pandoc and GUI test suites from
+the repository root:
 
 ```sh
+python3 -m pip install -r requirements-gui.txt
 bash pandoc/test/smoke_test.sh
 python3 -m unittest discover -s gui/tests -v
 ```

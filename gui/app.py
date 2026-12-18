@@ -1,166 +1,75 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import base64
-import binascii
-import difflib
 import ipaddress
-import json
-import os
-import shutil
-import socket
-import subprocess
-import tempfile
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Optional
 from urllib.parse import urlparse
 
-ROOT = Path(__file__).resolve().parents[1]
-STATIC_DIR = Path(__file__).resolve().parent / "static"
-MODULE_RUNNER = Path(__file__).resolve().parent / "lua" / "module_runner.lua"
-DEFAULT_REFERENCE = ROOT / "reference-doc" / "LargePrintTemplate-reference.odt"
-MAX_MARKDOWN_BYTES = 1024 * 1024
-MAX_REFERENCE_BYTES = 8 * 1024 * 1024
-MAX_REQUEST_BYTES = 12 * 1024 * 1024
-PANDOC_TIMEOUT_SECONDS = 60
+from fastapi import Body, Request
+from fastapi.responses import JSONResponse, Response
+from nicegui import app, ui
 
-FILTERS = [
-    {
-        "id": "lp-fix-common-file-errors",
-        "name": "Fix common file errors",
-        "path": "pandoc/filters/lp-fix-common-file-errors.lua",
-        "description": "Normalize dashes, spaces, primes, small caps, and paragraph edges.",
-    },
-    {
-        "id": "lp-delete-multiple-paragraph-marks",
-        "name": "Delete multiple paragraph marks",
-        "path": "pandoc/filters/lp-delete-multiple-paragraph-marks.lua",
-        "description": "Collapse consecutive empty paragraphs.",
-    },
-    {
-        "id": "sh-apply-title-case",
-        "name": "Apply title case",
-        "path": "pandoc/filters/sh-apply-title-case.lua",
-        "description": "Apply the documented title-casing rules.",
-    },
-    {
-        "id": "lp-horizontal-list-to-vertical",
-        "name": "Horizontal list to vertical",
-        "path": "pandoc/filters/lp-horizontal-list-to-vertical.lua",
-        "description": "Convert safely detected horizontal lists.",
-    },
-    {
-        "id": "lp-compress-linear-math",
-        "name": "Large-print math compression",
-        "path": "pandoc/filters/lp-compress-linear-math.lua",
-        "description": "Remove normal math spaces and add thin spaces around comparisons.",
-    },
-    {
-        "id": "dx-compress-linear-math",
-        "name": "Braille math compression",
-        "path": "pandoc/filters/dx-compress-linear-math.lua",
-        "description": "Keep spaces adjacent to comparison symbols and remove other math spaces.",
-    },
-    {
-        "id": "dx-fix-common-file-errors",
-        "name": "Braille file cleanup",
-        "path": "pandoc/filters/dx-fix-common-file-errors.lua",
-        "description": "Apply UEB or EBAE braille cleanup rules.",
-    },
-    {
-        "id": "dx-encode-fractions",
-        "name": "Encode fractions",
-        "path": "pandoc/filters/dx-encode-fractions.lua",
-        "description": "Convert numeric fractions to DBT fraction codes.",
-    },
-    {
-        "id": "dx-format-spelling-list",
-        "name": "Format spelling list",
-        "path": "pandoc/filters/dx-format-spelling-list.lua",
-        "description": "Duplicate spelling-list entries with two spaces.",
-    },
-    {
-        "id": "lp-tag-reference-page-numbers",
-        "name": "Tag large-print page numbers",
-        "path": "pandoc/filters/lp-tag-reference-page-numbers.lua",
-        "description": "Tag standalone large-print reference page numbers.",
-    },
-    {
-        "id": "dx-tag-reference-page-numbers",
-        "name": "Tag braille page numbers",
-        "path": "pandoc/filters/dx-tag-reference-page-numbers.lua",
-        "description": "Tag page numbers with documented DBT markers.",
-    },
-    {
-        "id": "lp-format-tagged-page-numbers",
-        "name": "Format large-print page numbers",
-        "path": "pandoc/filters/lp-format-tagged-page-numbers.lua",
-        "description": "Apply the Print Pg Num custom style.",
-    },
-    {
-        "id": "dx-format-tagged-page-numbers",
-        "name": "Format braille page numbers",
-        "path": "pandoc/filters/dx-format-tagged-page-numbers.lua",
-        "description": "Apply the BANA reference-page custom style.",
-    },
-    {
-        "id": "lp-format-exercise-levels",
-        "name": "Format exercise levels",
-        "path": "pandoc/filters/lp-format-exercise-levels.lua",
-        "description": "Apply List and List 2 styles and expand fill-in marks.",
-    },
-]
+if __package__:
+    from gui import core
+else:
+    import core
 
-FILTER_BY_ID = {item["id"]: item for item in FILTERS}
-FILTER_ORDER = {item["id"]: index for index, item in enumerate(FILTERS)}
-UTILITY_ACTIONS = {
-    "dn_xml_tags",
-    "dn_text_cleanup",
-    "dx_dash",
-    "dx_prime",
-    "dx_fraction",
-    "dx_encode_fractions",
-    "lp_manual_tag",
-    "dx_manual_tag",
-    "validate_pages",
-    "lp_horizontal_list",
-    "lp_math",
-    "lp_fill_in",
-    "lp_exercise",
-}
-PRESETS = {
-    "large-print": [
-        "lp-fix-common-file-errors",
-        "lp-delete-multiple-paragraph-marks",
-        "lp-horizontal-list-to-vertical",
-        "lp-compress-linear-math",
-        "lp-tag-reference-page-numbers",
-        "lp-format-tagged-page-numbers",
-        "lp-format-exercise-levels",
-    ],
-    "braille": [
-        "dx-fix-common-file-errors",
-        "dx-compress-linear-math",
-        "dx-encode-fractions",
-        "dx-format-spelling-list",
-        "dx-tag-reference-page-numbers",
-        "dx-format-tagged-page-numbers",
-    ],
-    "custom": [],
+FILTERS = core.FILTERS
+FILTER_BY_ID = core.FILTER_BY_ID
+PRESETS = core.PRESETS
+UTILITY_ACTIONS = core.UTILITY_ACTIONS
+RequestError = core.RequestError
+PandocError = core.PandocError
+normalize_options = core.normalize_options
+normalize_filter_ids = core.normalize_filter_ids
+normalize_markdown = core.normalize_markdown
+normalize_preview = core.normalize_preview
+normalize_output_format = core.normalize_output_format
+transform_document = core.transform_document
+download_document = core.download_document
+run_utility = core.run_utility
+
+LATTE = {
+    "base": "#eff1f5",
+    "mantle": "#e6e9ef",
+    "crust": "#dce0e8",
+    "text": "#4c4f69",
+    "subtext": "#6c6f85",
+    "surface": "#ccd0da",
+    "blue": "#1e66f5",
+    "lavender": "#7287fd",
+    "sapphire": "#209fb5",
+    "sky": "#04a5e5",
+    "teal": "#179299",
+    "green": "#40a02b",
+    "yellow": "#df8e1d",
+    "orange": "#fe640b",
+    "red": "#d20f39",
+    "pink": "#ea76cb",
+    "mauve": "#8839ef",
 }
 
-STATIC_FILES = {
-    "/": ("index.html", "text/html; charset=utf-8"),
-    "/index.html": ("index.html", "text/html; charset=utf-8"),
-    "/styles.css": ("styles.css", "text/css; charset=utf-8"),
-    "/app.js": ("app.js", "text/javascript; charset=utf-8"),
-}
+SAMPLE_MARKDOWN = """# Chapter One
+
+This   is a test paragraph with -- an en dash issue and a "quoted phrase".
+
+12
+
+A13
+
+1. Who killed Cock Robin?
+
+a. the Sparrow b. the Fly c. the Fish d. the Beetle
+"""
 
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
-        "default-src 'self'; script-src 'self'; style-src 'self'; "
-        "img-src 'self' data:; connect-src 'self'; font-src 'self'; "
+        "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+        "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+        "connect-src 'self' ws: wss:; font-src 'self' data:; "
         "object-src 'none'; base-uri 'none'; form-action 'self'; "
         "frame-ancestors 'none'; frame-src 'self' data:"
     ),
@@ -168,485 +77,657 @@ SECURITY_HEADERS = {
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "no-referrer",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Cache-Control": "no-store",
 }
 
-
-class RequestError(ValueError):
-    pass
-
-
-class PandocError(RuntimeError):
-    def __init__(self, message: str, status_code: int = 422):
-        super().__init__(message)
-        self.status_code = status_code
-
-
-def pandoc_executable() -> str:
-    configured = os.environ.get("PANDOC")
-    executable = configured or shutil.which("pandoc")
-    if not executable:
-        raise PandocError("Pandoc is not installed or could not be found.", 503)
-    return executable
-
-
-def normalize_options(raw: object) -> dict[str, object]:
-    if raw is None:
-        raw = {}
-    if not isinstance(raw, dict):
-        raise RequestError("options must be an object")
-    allowed = {"translation", "list_mode", "fill_in_length"}
-    if set(raw) - allowed:
-        raise RequestError("options contains an unsupported setting")
-    translation = str(raw.get("translation", "UEB")).upper()
-    if translation not in {"UEB", "EBAE"}:
-        raise RequestError("translation must be UEB or EBAE")
-    list_mode = str(raw.get("list_mode", "auto")).lower()
-    if list_mode not in {"auto", "ordered", "spaced", "tabbed"}:
-        raise RequestError("list_mode is not supported")
-    fill_in_length = raw.get("fill_in_length", 8)
-    if isinstance(fill_in_length, bool) or (
-        isinstance(fill_in_length, float) and not fill_in_length.is_integer()
-    ):
-        raise RequestError("fill_in_length must be an integer from 1 to 21")
-    try:
-        fill_in_length = int(fill_in_length)
-    except (TypeError, ValueError) as exc:
-        raise RequestError("fill_in_length must be an integer from 1 to 21") from exc
-    if not 1 <= fill_in_length <= 21:
-        raise RequestError("fill_in_length must be an integer from 1 to 21")
-    return {
-        "translation": translation,
-        "list_mode": list_mode,
-        "fill_in_length": fill_in_length,
+app.config.quasar_config["brand"].update(
+    {
+        "primary": LATTE["blue"],
+        "secondary": LATTE["lavender"],
+        "accent": LATTE["mauve"],
+        "dark": LATTE["crust"],
+        "positive": LATTE["green"],
+        "negative": LATTE["red"],
+        "info": LATTE["sky"],
+        "warning": LATTE["yellow"],
     }
+)
 
 
-def normalize_filter_ids(raw: object) -> list[str]:
-    if raw is None:
-        return []
-    if not isinstance(raw, list) or any(not isinstance(item, str) for item in raw):
-        raise RequestError("filters must be a list of filter IDs")
-    unknown = set(raw) - set(FILTER_BY_ID)
-    if unknown:
-        raise RequestError("filters contains an unknown filter")
-    return sorted(set(raw), key=FILTER_ORDER.__getitem__)
+def aria(element, **attributes):
+    for name, value in attributes.items():
+        element.props[name.replace("_", "-")] = value
+    return element
 
 
-def normalize_markdown(raw: object) -> str:
-    if not isinstance(raw, str):
-        raise RequestError("markdown must be text")
-    if "\x00" in raw:
-        raise RequestError("markdown contains a null byte")
-    if len(raw.encode("utf-8")) > MAX_MARKDOWN_BYTES:
-        raise RequestError("markdown exceeds the 1 MiB input limit")
-    return raw
+def tooltip(element, text: str, label: Optional[str] = None):
+    element.tooltip(text)
+    if label:
+        element.props["aria-label"] = label
+    return element
 
 
-def normalize_preview(raw: object) -> str:
-    preview = str(raw or "html").lower()
-    if preview == "diff":
-        return "plain"
-    if preview not in {"html", "plain", "native"}:
-        raise RequestError("preview must be html, plain, diff, or native")
-    return preview
+def heading(text: str, level: int = 2, classes: str = ""):
+    element = ui.label(text)
+    if classes:
+        element.classes(classes)
+    element.props["role"] = "heading"
+    element.props["aria-level"] = str(level)
+    return element
 
 
-def normalize_output_format(raw: object) -> str:
-    output_format = str(raw or "html").lower()
-    if output_format not in {"html", "odt", "docx"}:
-        raise RequestError("output format must be html, odt, or docx")
-    return output_format
+def text_area(label: str, value: str = "", readonly: bool = False, tooltip_text: str = ""):
+    element = ui.textarea(label, value=value)
+    element.props["aria-label"] = label
+    if readonly:
+        element.props["readonly"] = True
+        element.classes("lp-readonly")
+    if tooltip_text:
+        tooltip(element, tooltip_text, label)
+    return element
 
 
-def write_reference(directory: Path, raw: object) -> Optional[Path]:
-    if raw is None:
-        return None
-    if not isinstance(raw, dict):
-        raise RequestError("reference must be an object")
-    name = raw.get("name", "")
-    if not isinstance(name, str):
-        raise RequestError("reference name must be text")
-    suffix = Path(name).suffix.lower()
-    if suffix not in {".odt", ".docx"}:
-        raise RequestError("reference files must be ODT or DOCX")
-    encoded = raw.get("data_base64", "")
-    if not isinstance(encoded, str) or not encoded:
-        raise RequestError("reference data is required")
-    if encoded.startswith("data:"):
-        encoded = encoded.split(",", 1)[-1]
-    try:
-        data = base64.b64decode(encoded, validate=True)
-    except (binascii.Error, ValueError) as exc:
-        raise RequestError("reference data is not valid base64") from exc
-    if not data or len(data) > MAX_REFERENCE_BYTES:
-        raise RequestError("reference file is empty or exceeds the 8 MiB limit")
-    path = directory / ("reference" + suffix)
-    path.write_bytes(data)
-    return path
+def select(label: str, options: dict, value: str, tooltip_text: str, on_change=None):
+    element = ui.select(options, label=label, value=value, on_change=on_change)
+    tooltip(element, tooltip_text, label)
+    return element
 
 
-def pandoc_environment(options: dict[str, object]) -> dict[str, str]:
-    environment = os.environ.copy()
-    environment["LP_TRANSLATION"] = str(options["translation"])
-    environment["LP_LIST_MODE"] = str(options["list_mode"])
-    environment["LP_FILL_IN_LENGTH"] = str(options["fill_in_length"])
-    return environment
+def checkbox(label: str, value: bool, tooltip_text: str, on_change=None):
+    element = ui.checkbox(label, value=value, on_change=on_change)
+    tooltip(element, tooltip_text, label)
+    return element
 
 
-def invoke_pandoc(
-    input_path: Path,
-    output_path: Path,
-    output_format: str,
-    filter_ids: list[str],
-    options: dict[str, object],
-    reference_path: Optional[Path] = None,
-) -> None:
-    command = [
-        pandoc_executable(),
-        str(input_path),
-        "--from=markdown-smart-raw_html",
-        "--to=" + output_format,
-        "--output=" + str(output_path),
-    ]
-    if output_format == "html":
-        command.append("--standalone")
-    if output_format in {"odt", "docx"}:
-        reference = reference_path or DEFAULT_REFERENCE
-        if not reference.is_file():
-            raise PandocError("The reference document could not be found.", 503)
-        command.append("--reference-doc=" + str(reference))
-    for filter_id in filter_ids:
-        command.append("--lua-filter=" + str(ROOT / FILTER_BY_ID[filter_id]["path"]))
-    try:
-        result = subprocess.run(
-            command,
-            cwd=ROOT,
-            env=pandoc_environment(options),
-            capture_output=True,
-            text=True,
-            timeout=PANDOC_TIMEOUT_SECONDS,
-            check=False,
-        )
-    except subprocess.TimeoutExpired as exc:
-        raise PandocError("Pandoc timed out while processing the document.", 504) from exc
-    except OSError as exc:
-        raise PandocError("Pandoc could not be started.", 503) from exc
-    if result.returncode != 0:
-        message = result.stderr.strip() or "Pandoc failed to convert the document."
-        raise PandocError(message[-4000:])
-
-
-def make_diff(before: str, after: str) -> str:
-    return "\n".join(
-        difflib.unified_diff(
-            before.splitlines(),
-            after.splitlines(),
-            fromfile="input markdown",
-            tofile="transformed text",
-            lineterm="",
-        )
+def button(label: str, on_click, tooltip_text: str, secondary: bool = False):
+    element = ui.button(
+        label,
+        on_click=on_click,
+        color=None if secondary else LATTE["blue"],
     )
+    if secondary:
+        element.classes("lp-secondary-button")
+    tooltip(element, tooltip_text, label)
+    return element
 
 
-def pipeline_warnings(filter_ids: list[str], options: dict[str, object]) -> list[str]:
-    warnings = []
-    selected = set(filter_ids)
-    if "lp-compress-linear-math" in selected and "dx-compress-linear-math" in selected:
-        warnings.append("Both math compression filters are enabled; choose one variant for predictable output.")
-    if "lp-fix-common-file-errors" in selected and "dx-fix-common-file-errors" in selected:
-        warnings.append("Both cleanup variants are enabled; choose the large-print or braille rule set.")
-    if "lp-tag-reference-page-numbers" in selected and "dx-tag-reference-page-numbers" in selected:
-        warnings.append("Both page-number taggers are enabled; choose one output family.")
-    if options["list_mode"] == "tabbed":
-        warnings.append("Pandoc normalizes Markdown tabs to spaces; use the string formatting utility for literal tab-separated input.")
-    if not filter_ids:
-        warnings.append("No filters are selected; the preview shows the unmodified conversion.")
-    warnings.append("Review headings, image alternative text, table headers, and reading order in the output.")
-    return warnings
+def preview_document(html: str) -> str:
+    policy = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'">'
+    if "<head>" in html:
+        return html.replace("<head>", "<head>" + policy, 1)
+    return policy + html
 
 
-def transform_document(payload: dict[str, object]) -> dict[str, object]:
-    markdown = normalize_markdown(payload.get("markdown", ""))
-    filter_ids = normalize_filter_ids(payload.get("filters", []))
-    options = normalize_options(payload.get("options", {}))
-    preview = normalize_preview(payload.get("preview", "html"))
-    include_impact = payload.get("include_impact", True)
-    if not isinstance(include_impact, bool):
-        raise RequestError("include_impact must be true or false")
-
-    with tempfile.TemporaryDirectory(prefix="large-print-gui-") as temporary:
-        directory = Path(temporary)
-        input_path = directory / "input.md"
-        input_path.write_text(markdown, encoding="utf-8")
-        baseline_path = directory / "baseline.txt"
-        invoke_pandoc(input_path, baseline_path, "plain", [], options)
-        baseline = baseline_path.read_text(encoding="utf-8")
-
-        html_path = directory / "output.html"
-        invoke_pandoc(input_path, html_path, "html", filter_ids, options)
-        html = html_path.read_text(encoding="utf-8")
-        plain_path = directory / "output.txt"
-        invoke_pandoc(input_path, plain_path, "plain", filter_ids, options)
-        plain = plain_path.read_text(encoding="utf-8")
-        native = None
-        if preview == "native":
-            native_path = directory / "output.native"
-            invoke_pandoc(input_path, native_path, "native", filter_ids, options)
-            native = native_path.read_text(encoding="utf-8")
-
-        impacts = []
-        if include_impact:
-            for filter_id in filter_ids:
-                impact_path = directory / (filter_id + ".txt")
-                invoke_pandoc(input_path, impact_path, "plain", [filter_id], options)
-                output = impact_path.read_text(encoding="utf-8")
-                impacts.append(
-                    {
-                        "id": filter_id,
-                        "name": FILTER_BY_ID[filter_id]["name"],
-                        "changed": output != baseline,
-                        "diff": make_diff(baseline, output),
-                    }
-                )
-
-    return {
-        "html": html,
-        "plain": plain,
-        "native": native,
-        "diff": make_diff(markdown, plain),
-        "filter_results": impacts,
-        "warnings": pipeline_warnings(filter_ids, options),
-        "filters": filter_ids,
-        "options": options,
-    }
+def validate_loopback_host(value: str) -> str:
+    try:
+        address = ipaddress.ip_address(value)
+    except ValueError as error:
+        raise ValueError("host must be a loopback IP address") from error
+    if not address.is_loopback:
+        raise ValueError("host must be a loopback IP address")
+    return value
 
 
-def download_document(payload: dict[str, object]) -> tuple[bytes, str, str]:
-    markdown = normalize_markdown(payload.get("markdown", ""))
-    filter_ids = normalize_filter_ids(payload.get("filters", []))
-    options = normalize_options(payload.get("options", {}))
-    output_format = normalize_output_format(payload.get("format", "html"))
-    with tempfile.TemporaryDirectory(prefix="large-print-download-") as temporary:
-        directory = Path(temporary)
-        input_path = directory / "input.md"
-        input_path.write_text(markdown, encoding="utf-8")
-        reference_path = write_reference(directory, payload.get("reference"))
-        output_path = directory / ("output." + output_format)
-        invoke_pandoc(input_path, output_path, output_format, filter_ids, options, reference_path)
-        data = output_path.read_bytes()
-    return data, "large-print-output." + output_format, {
-        "html": "text/html; charset=utf-8",
-        "odt": "application/vnd.oasis.opendocument.text",
-        "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    }[output_format]
+def error_response(error: Exception) -> JSONResponse:
+    if isinstance(error, core.RequestError):
+        status = 400
+    elif isinstance(error, core.PandocError):
+        status = error.status_code
+    else:
+        status = 500
+    message = str(error) if status != 500 else "Internal server error"
+    return JSONResponse(status_code=status, content={"error": message})
 
 
-def run_utility(payload: dict[str, object]) -> str:
-    action = payload.get("action")
-    if action not in UTILITY_ACTIONS:
-        raise RequestError("utility action is not supported")
-    text = payload.get("input", payload.get("text", ""))
-    if not isinstance(text, str):
-        raise RequestError("utility input must be text")
-    if len(text.encode("utf-8")) > MAX_MARKDOWN_BYTES:
-        raise RequestError("utility input exceeds the 1 MiB limit")
-    param = payload.get("param", "")
-    param2 = payload.get("param2", "")
-    if (
-        isinstance(param, bool)
-        or isinstance(param2, bool)
-        or not isinstance(param, (str, int, float))
-        or not isinstance(param2, (str, int, float))
-    ):
-        raise RequestError("utility parameters must be scalar values")
-    options = normalize_options(payload.get("options", {}))
-    with tempfile.TemporaryDirectory(prefix="large-print-utility-") as temporary:
-        directory = Path(temporary)
-        input_path = directory / "input.txt"
-        output_path = directory / "output.txt"
-        empty_path = directory / "empty.md"
-        input_path.write_text(text, encoding="utf-8")
-        empty_path.write_text("", encoding="utf-8")
-        environment = pandoc_environment(options)
-        environment.update(
-            {
-                "LP_GUI_ACTION": str(action),
-                "LP_GUI_INPUT": str(input_path),
-                "LP_GUI_OUTPUT": str(output_path),
-                "LP_GUI_LUA_PATH": str(ROOT / "pandoc" / "lua" / "?.lua"),
-                "LP_GUI_PARAM": str(param),
-                "LP_GUI_PARAM2": str(param2),
-            }
-        )
-        try:
-            result = subprocess.run(
-                [
-                    pandoc_executable(),
-                    str(empty_path),
-                    "--from=markdown",
-                    "--to=plain",
-                    "--lua-filter=" + str(MODULE_RUNNER),
-                ],
-                cwd=ROOT,
-                env=environment,
-                capture_output=True,
-                text=True,
-                timeout=PANDOC_TIMEOUT_SECONDS,
-                check=False,
-            )
-        except subprocess.TimeoutExpired as exc:
-            raise PandocError("The Lua utility timed out.", 504) from exc
-        except OSError as exc:
-            raise PandocError("Pandoc could not be started.", 503) from exc
-        if result.returncode != 0 or not output_path.exists():
-            message = result.stderr.strip() or "The Lua utility failed."
-            raise PandocError(message[-4000:])
-        return output_path.read_text(encoding="utf-8")
+def with_security_headers(response):
+    for name, value in SECURITY_HEADERS.items():
+        response.headers[name] = value
+    return response
 
 
-class LoopbackServer(ThreadingHTTPServer):
-    daemon_threads = True
-
-
-class GuiHandler(BaseHTTPRequestHandler):
-    server_version = "LargePrintStudio/1.0"
-
-    def log_message(self, format: str, *args: object) -> None:
-        return
-
-    def send_bytes(
-        self,
-        status: int,
-        body: bytes,
-        content_type: str,
-        extra_headers: Optional[dict[str, str]] = None,
-    ) -> None:
-        self.send_response(status)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-        for name, value in SECURITY_HEADERS.items():
-            self.send_header(name, value)
-        for name, value in (extra_headers or {}).items():
-            self.send_header(name, value)
-        self.end_headers()
-        self.wfile.write(body)
-
-    def send_json(self, status: int, value: object) -> None:
-        body = json.dumps(value, ensure_ascii=False).encode("utf-8")
-        self.send_bytes(status, body, "application/json; charset=utf-8")
-
-    def read_json(self) -> dict[str, object]:
-        try:
-            length = int(self.headers.get("Content-Length", "0"))
-        except ValueError as exc:
-            raise RequestError("invalid Content-Length") from exc
-        if length <= 0 or length > MAX_REQUEST_BYTES:
-            raise RequestError("request body is empty or too large")
-        try:
-            payload = json.loads(self.rfile.read(length))
-        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-            raise RequestError("request body must be valid JSON") from exc
-        if not isinstance(payload, dict):
-            raise RequestError("request body must be a JSON object")
-        return payload
-
-    def do_GET(self) -> None:
-        path = urlparse(self.path).path
-        if path == "/api/health":
-            self.send_json(200, {"status": "ok"})
-            return
-        if path == "/api/filters":
-            self.send_json(200, {"filters": FILTERS, "presets": PRESETS})
-            return
-        static = STATIC_FILES.get(path)
-        if static is None:
-            self.send_json(404, {"error": "Not found"})
-            return
-        filename, content_type = static
-        try:
-            body = (STATIC_DIR / filename).read_bytes()
-        except OSError:
-            self.send_json(404, {"error": "Not found"})
-            return
-        self.send_bytes(200, body, content_type)
-
-    def validate_origin(self) -> None:
-        host = self.headers.get("Host", "")
+@app.middleware("http")
+async def security_middleware(request: Request, call_next):
+    if request.method == "POST":
+        content_length = request.headers.get("content-length")
+        if content_length:
+            try:
+                too_large = int(content_length) > core.MAX_REQUEST_BYTES
+            except ValueError:
+                return with_security_headers(JSONResponse(status_code=400, content={"error": "invalid content length"}))
+            if too_large:
+                return with_security_headers(JSONResponse(status_code=413, content={"error": "request exceeds the 12 MiB limit"}))
+        host = request.headers.get("host", "")
         hostname = urlparse("//" + host).hostname or ""
         try:
             loopback = ipaddress.ip_address(hostname).is_loopback
         except ValueError:
             loopback = hostname.lower() == "localhost"
-        if not loopback:
-            raise RequestError("the request host must be loopback")
-        origin = self.headers.get("Origin")
-        if origin and origin != f"http://{host}":
-            raise RequestError("cross-origin requests are not allowed")
-
-    def do_POST(self) -> None:
-        path = urlparse(self.path).path
-        try:
-            self.validate_origin()
-            payload = self.read_json()
-            if path == "/api/transform":
-                self.send_json(200, transform_document(payload))
-                return
-            if path == "/api/download":
-                body, filename, content_type = download_document(payload)
-                self.send_bytes(
-                    200,
-                    body,
-                    content_type,
-                    {"Content-Disposition": 'attachment; filename="' + filename + '"'},
-                )
-                return
-            if path == "/api/utilities":
-                self.send_json(200, {"output": run_utility(payload)})
-                return
-            self.send_json(404, {"error": "Not found"})
-        except RequestError as exc:
-            self.send_json(400, {"error": str(exc)})
-        except PandocError as exc:
-            self.send_json(exc.status_code, {"error": str(exc)})
-        except Exception:
-            self.send_json(500, {"error": "Internal server error"})
+        origin = request.headers.get("origin")
+        if not loopback or (origin and origin != f"http://{host}"):
+            return with_security_headers(JSONResponse(status_code=400, content={"error": "cross-origin requests are not allowed"}))
+    response = await call_next(request)
+    if request.url.path == "/" and response.headers.get("content-type", "").startswith("text/html"):
+        chunks = []
+        async for chunk in response.body_iterator:
+            chunks.append(chunk)
+        body = b"".join(chunks).decode("utf-8")
+        body = body.replace("<html>", '<html lang="en-US">', 1)
+        headers = {name: value for name, value in response.headers.items() if name.lower() != "content-length"}
+        response = Response(
+            content=body,
+            status_code=response.status_code,
+            headers=headers,
+            media_type="text/html; charset=utf-8",
+        )
+    return with_security_headers(response)
 
 
-def make_server(host: str, port: int) -> LoopbackServer:
+@app.get("/api/health")
+def api_health():
+    return {"status": "ok"}
+
+
+@app.get("/api/filters")
+def api_filters():
+    return {"filters": core.FILTERS, "presets": core.PRESETS}
+
+
+@app.post("/api/transform")
+def api_transform(payload: dict = Body(...)):
     try:
-        address = ipaddress.ip_address(host)
-    except ValueError as exc:
-        raise ValueError("host must be a loopback IP address") from exc
-    if not address.is_loopback:
-        raise ValueError("the GUI server only binds to loopback addresses")
-    if address.version == 6:
-        class IPv6LoopbackServer(LoopbackServer):
-            address_family = socket.AF_INET6
-
-        return IPv6LoopbackServer((host, port), GuiHandler)
-    return LoopbackServer((host, port), GuiHandler)
+        return core.transform_document(payload)
+    except Exception as error:
+        return error_response(error)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Run the local Large Print Studio GUI")
+@app.post("/api/download")
+def api_download(payload: dict = Body(...)):
+    try:
+        data, filename, content_type = core.download_document(payload)
+        return Response(
+            content=data,
+            media_type=content_type,
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    except Exception as error:
+        return error_response(error)
+
+
+@app.post("/api/utilities")
+def api_utilities(payload: dict = Body(...)):
+    try:
+        return {"output": core.run_utility(payload)}
+    except Exception as error:
+        return error_response(error)
+
+
+class Studio:
+    def __init__(self):
+        self.selected = set(core.PRESETS["large-print"])
+        self.reference_data = None
+        self.result = None
+        self.filter_boxes = {}
+        self._updating = False
+        self._build()
+
+    def _build(self):
+        ui.add_css(Path(__file__).with_name("latte.css"))
+        ui.link("Skip to main content", "#main-content").classes("lp-skip-link")
+        with ui.element("header"):
+            heading("Large Print Studio", 1, "lp-title")
+            ui.label("Test accessible large-print transformations locally with Pandoc and NiceGUI.").classes("lp-subtitle")
+        main = ui.element("main")
+        main.props["id"] = "main-content"
+        main.props["tabindex"] = "-1"
+        main.props["aria-label"] = "Large Print Studio workspace"
+        with main:
+            workspace = ui.row().classes("lp-workspace")
+            with workspace:
+                with ui.column().classes("lp-settings"):
+                    self._build_settings()
+                with ui.column().classes("lp-main"):
+                    self._build_workspace()
+            self._build_utilities()
+        with ui.element("footer"):
+            ui.label("Local-only application. Review output with accessibility and braille experts before production use.").classes("lp-footer")
+
+    def _build_settings(self):
+        heading("Pipeline settings", 2, "lp-section-title")
+        self.preset = select(
+            "Pipeline preset",
+            {"large-print": "Large Print", "braille": "Braille", "custom": "Custom"},
+            "large-print",
+            "Choose a preset or customize individual filters.",
+            self._preset_changed,
+        )
+        self.output_format = select(
+            "Output format",
+            {"html": "HTML", "odt": "ODT", "docx": "DOCX"},
+            "html",
+            "Choose the format used by the Download button.",
+        )
+        self.translation = select(
+            "Translation",
+            {"UEB": "UEB", "EBAE": "EBAE"},
+            "UEB",
+            "Select UEB or EBAE for braille cleanup and page-number tags.",
+        )
+        self.list_mode = select(
+            "Horizontal-list mode",
+            {"auto": "Auto", "ordered": "Ordered", "spaced": "Spaced", "tabbed": "Tabbed"},
+            "auto",
+            "Auto detects ordered lists. Explicit modes apply to the whole document; review tabbed input carefully.",
+        )
+        self.fill_length = select(
+            "Fill-in length",
+            {str(number): str(number) for number in range(1, 22)},
+            "8",
+            "Choose between 1 and 21 underscores for exercise fill-in lines.",
+        )
+        self.theme = select(
+            "Display theme",
+            {"latte": "Catppuccin Latte", "contrast": "High contrast"},
+            "latte",
+            "Choose the Catppuccin Latte scheme or a high-contrast variant.",
+            self._theme_changed,
+        )
+        heading("Lua filters", 3, "lp-section-title")
+        ui.label("Filters run in registry order. Use the checkboxes to customize the pipeline.").classes("lp-help")
+        for filter_item in core.FILTERS:
+            with ui.column().classes("lp-filter"):
+                box = checkbox(
+                    filter_item["name"],
+                    filter_item["id"] in self.selected,
+                    filter_item["description"],
+                    self._filter_changed,
+                )
+                box.props["id"] = "filter-" + filter_item["id"]
+                self.filter_boxes[filter_item["id"]] = box
+                ui.label(filter_item["description"]).classes("lp-filter-description").props["id"] = "description-" + filter_item["id"]
+                box.props["aria-describedby"] = "description-" + filter_item["id"]
+        heading("Accessibility display", 3, "lp-section-title")
+        self.auto_run = checkbox("Auto-run preview after changes", True, "Run the pipeline automatically after a short pause.", self._auto_run_changed)
+        self.highlight_changes = checkbox("Highlight before/after changes", True, "Emphasize changed preview text.", self._highlight_changed)
+        self.show_warnings = checkbox("Show accessibility warnings", True, "Display pipeline and document-review warnings.", self._warnings_changed)
+        self.reduce_motion = checkbox("Reduce motion", False, "Disable non-essential animation and transitions.", self._motion_changed)
+        heading("Preview mode", 3, "lp-section-title")
+        self.preview_mode = ui.radio(
+            {"html": "Rendered", "plain": "Plain text", "diff": "Diff", "native": "Native AST"},
+            value="html",
+            on_change=self._preview_changed,
+        )
+        self.preview_mode.props["aria-label"] = "Preview mode"
+        tooltip(self.preview_mode, "Choose how the transformation result is displayed.", "Preview mode")
+        with ui.row().classes("lp-actions"):
+            self.run_button = button("Run pipeline", self.run_pipeline, "Run Pandoc with the selected filters and options.")
+            self.download_button = button("Download", self.download_output, "Create the selected output format without changing the source.", secondary=True)
+            self.reset_button = button("Reset settings", self.reset_settings, "Restore the Large Print preset and display defaults.", secondary=True)
+        self.progress = ui.linear_progress(0, show_value=False).classes("lp-progress")
+        self.progress.set_visibility(False)
+
+    def _build_workspace(self):
+        self.error = aria(ui.label("").classes("lp-error"), role="alert", aria_live="assertive")
+        self.error.set_visibility(False)
+        self.tabs = ui.tabs(value="edit").classes("lp-tabs")
+        self.tabs.props["aria-label"] = "Workspace layouts"
+        self.tabs.props["role"] = "tablist"
+        with self.tabs:
+            for name, label in (("edit", "Edit"), ("preview", "Preview"), ("compare", "Compare")):
+                tab = ui.tab(name, label)
+                tab.props["role"] = "tab"
+                tab.props["aria-controls"] = "panel-" + name
+        self.panels = ui.tab_panels(self.tabs, value="edit", animated=False).classes("lp-panels")
+        with self.panels:
+            with ui.tab_panel("edit") as panel:
+                panel.props["id"] = "panel-edit"
+                panel.props["role"] = "tabpanel"
+                panel.props["aria-label"] = "Edit Markdown"
+                heading("Edit Markdown", 2)
+                ui.label("Enter Markdown or load a local file. Raw HTML and smart typography are disabled for deterministic filter testing.").classes("lp-help")
+                self.markdown = text_area(
+                    "Markdown input",
+                    SAMPLE_MARKDOWN,
+                    tooltip_text="Edit the Markdown source. The input limit is 1 MiB.",
+                )
+                self.markdown.classes("lp-markdown")
+                self.markdown_upload = ui.upload(
+                    label="Load Markdown file",
+                    auto_upload=True,
+                    max_file_size=core.MAX_MARKDOWN_BYTES,
+                    max_total_size=core.MAX_MARKDOWN_BYTES,
+                    max_files=1,
+                    on_upload=self._markdown_upload,
+                )
+                tooltip(self.markdown_upload, "Load a local .md or .markdown file (maximum 1 MiB).", "Load Markdown file")
+                self.reference_choice = select(
+                    "Reference document",
+                    {"checked-in": "Checked-in large-print reference", "none": "No custom reference", "custom": "Custom ODT or DOCX file"},
+                    "checked-in",
+                    "Choose the reference used for ODT and DOCX downloads.",
+                    self._reference_choice_changed,
+                )
+                self.reference_upload = ui.upload(
+                    label="Custom reference file",
+                    auto_upload=True,
+                    max_file_size=core.MAX_REFERENCE_BYTES,
+                    max_total_size=core.MAX_REFERENCE_BYTES,
+                    max_files=1,
+                    on_upload=self._reference_upload,
+                )
+                tooltip(self.reference_upload, "Upload a custom ODT or DOCX reference document (maximum 8 MiB).", "Custom reference file")
+                self.reference_upload.set_visibility(False)
+            with ui.tab_panel("preview") as panel:
+                panel.props["id"] = "panel-preview"
+                panel.props["role"] = "tabpanel"
+                panel.props["aria-label"] = "Preview"
+                heading("Preview", 2)
+                self.status = aria(ui.label("Run the pipeline to create a preview."), role="status", aria_live="polite")
+                self.warnings = ui.column().classes("lp-warnings")
+                self.warnings.props["aria-label"] = "Accessibility warnings"
+                self.rendered = ui.element("iframe")
+                self.rendered.props["title"] = "Rendered document preview"
+                self.rendered.props["sandbox"] = ""
+                self.rendered.classes("lp-rendered")
+                self.plain = text_area("Plain text output", readonly=True, tooltip_text="Plain-text result of the selected pipeline.")
+                self.native = text_area("Native AST output", readonly=True, tooltip_text="Pandoc native AST result for debugging.")
+                self.diff_mobile = text_area("Diff output", readonly=True, tooltip_text="Unified diff between the Markdown input and plain-text output.")
+                self._show_preview("html")
+            with ui.tab_panel("compare") as panel:
+                panel.props["id"] = "panel-compare"
+                panel.props["role"] = "tabpanel"
+                panel.props["aria-label"] = "Compare"
+                heading("Compare", 2)
+                heading("Before and after", 3)
+                self.diff = text_area("Unified diff", readonly=True, tooltip_text="Compare the original Markdown with the transformed plain text.")
+                heading("Isolated filter impact", 3)
+                self.impact = ui.column().classes("lp-impact")
+                ui.label("Run the pipeline to see each filter’s isolated effect.").classes("lp-help")
+
+    def _build_utilities(self):
+        heading("Lua utility tools", 2, "lp-section-title")
+        ui.label("These tools call pure Lua helper modules without changing the Markdown pipeline.").classes("lp-help")
+        with ui.expansion("DAISY/NIMAS XML page tags").classes("lp-utility"):
+            xml_input = text_area("XML input", tooltip_text="DAISY or NIMAS XML containing pagenum elements.")
+            self._utility_button("Tag XML page numbers", "dn_xml_tags", xml_input, tooltip_text="Tag page numbers in the XML input.")
+        with ui.expansion("Text-file paragraph cleanup").classes("lp-utility"):
+            text_input = text_area("Text input", tooltip_text="Hard-wrapped text to reflow into paragraphs.")
+            self._utility_button("Clean paragraphs", "dn_text_cleanup", text_input, tooltip_text="Join hard-wrapped lines while preserving blank-line paragraph boundaries.")
+        with ui.expansion("Dash, prime, and fraction tools").classes("lp-utility"):
+            dash_kind = ui.input("Dash kind", value="em_dash")
+            tooltip(dash_kind, "Examples: em_dash, en_dash, hyphen, minus_sign, long_dash, nonbreaking_hyphen.", "Dash kind")
+            self._utility_button("Insert dash", "dx_dash", param=dash_kind, tooltip_text="Insert the selected dash character.")
+            prime_kind = ui.input("Prime kind", value="single")
+            tooltip(prime_kind, "Choose single or double prime.", "Prime kind")
+            self._utility_button("Insert prime", "dx_prime", param=prime_kind, tooltip_text="Insert the selected prime character.")
+            numerator = ui.input("Numerator", value="1")
+            denominator = ui.input("Denominator", value="2")
+            self._utility_button("Insert fraction", "dx_fraction", param=numerator, param2=denominator, tooltip_text="Insert a compact Unicode fraction or DBT-coded fraction.")
+            fraction_input = text_area("Text containing fractions", tooltip_text="Text to scan for numeric fractions. Dates should be reviewed before encoding.")
+            self._utility_button("Encode fractions", "dx_encode_fractions", fraction_input, tooltip_text="Convert numeric fractions to DBT fraction codes.")
+        with ui.expansion("Page-number tools").classes("lp-utility"):
+            page_input = text_area("Text or page tags, one per line", tooltip_text="Enter text for manual tagging or $pg tags for validation.")
+            self._utility_button("Manual large-print tag", "lp_manual_tag", page_input, tooltip_text="Add a $pg tag to one large-print reference page value.")
+            self._utility_button("Manual braille tag", "dx_manual_tag", page_input, tooltip_text="Add a $pg tag with the selected UEB or EBAE rules.")
+            self._utility_button("Validate tags", "validate_pages", page_input, tooltip_text="Return page values, kinds, and ordering information.")
+        with ui.expansion("String formatting tools").classes("lp-utility"):
+            format_input = text_area("Text input", tooltip_text="Text to transform with the large-print string helpers.")
+            list_param = ui.input("List mode", value="ordered")
+            tooltip(list_param, "Use auto, ordered, spaced, or tabbed.", "List mode")
+            self._utility_button("Convert horizontal list", "lp_horizontal_list", format_input, param=list_param, tooltip_text="Convert a horizontal list using an explicit string mode.")
+            self._utility_button("Compress large-print math", "lp_math", format_input, tooltip_text="Apply large-print math spacing to a string.")
+            fill_param = ui.input("Fill-in length", value="8")
+            self._utility_button("Create fill-in line", "lp_fill_in", param=fill_param, tooltip_text="Create a fixed-length fill-in line with 1–21 underscores.")
+            self._utility_button("Format exercise levels", "lp_exercise", format_input, tooltip_text="Return question/answer counts and List or List 2 styles.")
+        self.utility_output = text_area("Utility output", readonly=True, tooltip_text="Result of the most recent Lua utility action.")
+        self.utility_status = aria(ui.label(""), role="status", aria_live="polite")
+
+    def _utility_button(self, label, action, input_element=None, param=None, param2=None, tooltip_text=""):
+        async def run():
+            await self.run_utility(action, input_element, param, param2)
+
+        return button(label, run, tooltip_text or label)
+
+    def _selected_filter_ids(self):
+        return [item["id"] for item in core.FILTERS if self.filter_boxes[item["id"]].value]
+
+    def _options(self):
+        return {
+            "translation": self.translation.value,
+            "list_mode": self.list_mode.value,
+            "fill_in_length": int(self.fill_length.value),
+        }
+
+    def _payload(self, preview=None):
+        payload = {
+            "markdown": self.markdown.value,
+            "filters": self._selected_filter_ids(),
+            "options": self._options(),
+            "preview": preview or self.preview_mode.value,
+            "include_impact": True,
+        }
+        if self.reference_choice.value == "custom" and self.reference_data:
+            payload["reference"] = self.reference_data
+        return payload
+
+    def _preset_changed(self, event):
+        if self._updating or event.value == "custom":
+            return
+        selected = set(core.PRESETS.get(event.value, []))
+        self._updating = True
+        try:
+            for filter_id, box in self.filter_boxes.items():
+                box.set_value(filter_id in selected)
+            self.selected = selected
+        finally:
+            self._updating = False
+
+    def _filter_changed(self, event):
+        if self._updating:
+            return
+        self._updating = True
+        try:
+            self.preset.set_value("custom")
+            self.selected = set(self._selected_filter_ids())
+        finally:
+            self._updating = False
+
+    async def _auto_run_changed(self, event):
+        if event.value and not self._updating:
+            await self.run_pipeline()
+
+    def _highlight_changed(self, event):
+        self.diff.classes("lp-highlight" if event.value else None, remove=None if event.value else "lp-highlight")
+        self.diff_mobile.classes("lp-highlight" if event.value else None, remove=None if event.value else "lp-highlight")
+
+    def _warnings_changed(self, event):
+        self.warnings.set_visibility(event.value)
+
+    def _motion_changed(self, event):
+        ui.run_javascript(f"document.body.classList.toggle('lp-reduce-motion', {str(event.value).lower()})")
+
+    def _theme_changed(self, event):
+        ui.run_javascript(f"document.body.classList.toggle('lp-high-contrast', {str(event.value == 'contrast').lower()})")
+
+    def _preview_changed(self, event):
+        self._show_preview(event.value)
+
+    def _reference_choice_changed(self, event):
+        self.reference_upload.set_visibility(event.value == "custom")
+
+    def _show_preview(self, mode):
+        self.rendered.set_visibility(mode == "html")
+        self.plain.set_visibility(mode == "plain")
+        self.native.set_visibility(mode == "native")
+        self.diff_mobile.set_visibility(mode == "diff")
+
+    def _markdown_upload(self, event):
+        data = event.content.read()
+        if len(data) > core.MAX_MARKDOWN_BYTES:
+            self._show_error("The Markdown file exceeds the 1 MiB input limit.")
+            return
+        self.markdown.set_value(data.decode("utf-8", errors="replace"))
+        self.error.set_visibility(False)
+
+    def _reference_upload(self, event):
+        data = event.content.read()
+        if len(data) > core.MAX_REFERENCE_BYTES:
+            self._show_error("The reference file exceeds the 8 MiB limit.")
+            return
+        if not event.name.lower().endswith((".odt", ".docx")):
+            self._show_error("Reference files must be ODT or DOCX.")
+            return
+        self.reference_data = {"name": event.name, "data_base64": base64.b64encode(data).decode("ascii")}
+        self.error.set_visibility(False)
+
+    def _show_error(self, message):
+        self.error.set_text(message)
+        self.error.set_visibility(True)
+        ui.notify(message, type="negative", close_button=True)
+
+    def _set_busy(self, busy):
+        self.run_button.set_enabled(not busy)
+        self.download_button.set_enabled(not busy)
+        self.progress.set_visibility(busy)
+
+    def _render_warnings(self, warnings):
+        self.warnings.clear()
+        self.warnings.set_visibility(self.show_warnings.value and bool(warnings))
+        if not warnings:
+            return
+        with self.warnings:
+            heading("Accessibility and pipeline warnings", 3)
+            for warning in warnings:
+                ui.label(warning).classes("lp-warning-item")
+
+    def _render_impacts(self, results):
+        self.impact.clear()
+        if not results:
+            with self.impact:
+                ui.label("No isolated filter results were requested.").classes("lp-help")
+            return
+        with self.impact:
+            for result in results:
+                with ui.expansion(f"{result['name']}: {'changed' if result['changed'] else 'no textual change'}").classes("lp-impact-item"):
+                    text_area("Isolated filter diff", result["diff"] or "No textual difference from the unfiltered conversion.", readonly=True)
+
+    def _render_result(self, result):
+        self.result = result
+        self.rendered.props["srcdoc"] = preview_document(result["html"])
+        self.rendered.update()
+        self.plain.set_value(result["plain"])
+        self.native.set_value(result["native"] or "Native AST output was not returned.")
+        self.diff.set_value(result["diff"] or "No textual differences.")
+        self.diff_mobile.set_value(result["diff"] or "No textual differences.")
+        self._render_warnings(result["warnings"])
+        self._render_impacts(result["filter_results"])
+        self._show_preview(self.preview_mode.value)
+        self.status.set_text(f"Pipeline complete: {len(result['filters'])} filter(s) applied.")
+
+    async def run_pipeline(self):
+        self.error.set_visibility(False)
+        self._set_busy(True)
+        self.status.set_text("Running Pandoc and the selected Lua filters…")
+        try:
+            result = await asyncio.to_thread(core.transform_document, self._payload())
+            self._render_result(result)
+        except (core.RequestError, core.PandocError) as error:
+            self._show_error(str(error))
+            self.status.set_text("The pipeline could not complete.")
+        except Exception:
+            self._show_error("An unexpected error occurred while running the pipeline.")
+        finally:
+            self._set_busy(False)
+
+    async def download_output(self):
+        if self.reference_choice.value == "custom" and not self.reference_data:
+            self._show_error("Choose a custom reference file before downloading.")
+            return
+        payload = self._payload()
+        payload["format"] = self.output_format.value
+        try:
+            data, filename, content_type = await asyncio.to_thread(core.download_document, payload)
+            ui.download(data, filename=filename, media_type=content_type)
+            self.status.set_text(f"Download prepared: {filename}")
+        except (core.RequestError, core.PandocError) as error:
+            self._show_error(str(error))
+        except Exception:
+            self._show_error("The download could not be created.")
+
+    def reset_settings(self):
+        selected = set(core.PRESETS["large-print"])
+        self._updating = True
+        try:
+            for filter_id, box in self.filter_boxes.items():
+                box.set_value(filter_id in selected)
+            self.selected = selected
+            self.preset.set_value("large-print")
+            self.translation.set_value("UEB")
+            self.list_mode.set_value("auto")
+            self.fill_length.set_value("8")
+            self.output_format.set_value("html")
+            self.reference_choice.set_value("checked-in")
+            self.reference_upload.set_visibility(False)
+            self.theme.set_value("latte")
+            self.auto_run.set_value(True)
+            self.highlight_changes.set_value(True)
+            self.show_warnings.set_value(True)
+            self.reduce_motion.set_value(False)
+            self.preview_mode.set_value("html")
+            self._show_preview("html")
+            self.error.set_visibility(False)
+            ui.run_javascript("document.body.classList.remove('lp-high-contrast', 'lp-reduce-motion', 'lp-highlight')")
+        finally:
+            self._updating = False
+
+    async def run_utility(self, action, input_element=None, param=None, param2=None):
+        payload = {
+            "action": action,
+            "input": input_element.value if input_element else "",
+            "param": param.value if param else "",
+            "param2": param2.value if param2 else "",
+            "options": self._options(),
+        }
+        self.utility_status.set_text("Running Lua utility…")
+        try:
+            output = await asyncio.to_thread(core.run_utility, payload)
+            self.utility_output.set_value(output)
+            self.utility_status.set_text("Utility complete.")
+            self.error.set_visibility(False)
+        except (core.RequestError, core.PandocError) as error:
+            self.utility_status.set_text("Utility failed.")
+            self._show_error(str(error))
+        except Exception:
+            self.utility_status.set_text("Utility failed.")
+            self._show_error("The utility could not be completed.")
+
+
+@ui.page("/", title="Large Print Studio", viewport="width=device-width, initial-scale=1", language="en-US")
+def index():
+    Studio()
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Run the local NiceGUI Large Print Studio")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
+    try:
+        validate_loopback_host(args.host)
+    except ValueError:
+        parser.error("host must be a loopback IP address")
     if not 0 <= args.port <= 65535:
         parser.error("port must be between 0 and 65535")
-    try:
-        server = make_server(args.host, args.port)
-    except ValueError as exc:
-        parser.error(str(exc))
-    host, port = server.server_address[:2]
-    print(f"Large Print Studio is available at http://{host}:{port}/ (loopback only)")
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        pass
-    finally:
-        server.server_close()
+    ui.run(
+        host=args.host,
+        port=args.port,
+        title="Large Print Studio",
+        viewport="width=device-width, initial-scale=1",
+        language="en-US",
+        dark=False,
+        reload=False,
+        show=False,
+        show_welcome_message=False,
+    )
 
 
 if __name__ == "__main__":

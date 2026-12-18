@@ -68,8 +68,8 @@ processor document or interactive UI rather than on Pandoc's AST.
 ## GUI integration
 
 The [Large Print Studio guide](GUI.md) maps the current filters to an
-accessible local interface. GUI options are validated by `gui/app.py` and are
-passed to filters only through explicit, allowlisted settings. Operations that
+accessible NiceGUI interface. GUI options are validated by `gui/core.py` and
+are passed to filters only through explicit, allowlisted settings. Operations that
 require a live document remain outside the GUI pipeline.
 
 ## AST limitations

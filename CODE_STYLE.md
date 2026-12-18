@@ -15,7 +15,7 @@ for editors that support it.
 
 ## Python
 
-- Target Python 3.9+ and use the standard library for the GUI.
+- Target Python 3.9+ and pin NiceGUI in `requirements-gui.txt`.
 - Use four-space indentation, type hints for public helpers where useful, and
   explicit error handling.
 - Follow PEP 8 naming: `snake_case` functions and variables, `CamelCase`
@@ -34,16 +34,16 @@ for editors that support it.
   user-provided Lua or shell code.
 - Add regression coverage for text and AST transformations.
 
-## JavaScript, HTML, and CSS
+## NiceGUI, HTML, and CSS
 
-- Use two-space indentation in the GUI's vanilla JavaScript and CSS.
-- Use semantic HTML, native controls, associated labels, and keyboard-operable
-  tabs and disclosure widgets.
-- Keep JavaScript in `gui/static/app.js`; do not add inline scripts or
-  `eval`-based code.
-- Use `textContent` for untrusted text and sandbox rendered previews.
+- Use two-space indentation in `gui/latte.css` and semantic NiceGUI controls.
+- Use semantic landmarks, native controls, associated labels, ARIA relationships,
+  and keyboard-operable tabs and disclosure widgets.
+- Keep custom theme and accessibility styles in `gui/latte.css`; do not add
+  inline scripts or `eval`-based code.
+- Use text values for untrusted text and sandbox rendered previews.
 - Maintain visible focus, WCAG AA contrast, reflow, and reduced-motion support.
-- Run the static accessibility tests after markup or script changes.
+- Run the NiceGUI and accessibility regression tests after UI changes.
 
 ## Shell and Markdown
 

@@ -2,10 +2,11 @@
 
 ## Test interactively with Large Print Studio
 
-Run `python3 gui/app.py` from the repository root and open the loopback address
-printed by the command. The [GUI guide](GUI.md) describes the filter controls,
-preview modes, utility tools, security boundary, and source-format limitations.
-The GUI uses the same filters as the command-line workflow below.
+Install `requirements-gui.txt`, run `python3 gui/app.py` from the repository
+root, and open `http://127.0.0.1:8765/`. The [GUI guide](GUI.md) describes the
+NiceGUI filter controls, Catppuccin Latte theme, preview modes, utility tools,
+security boundary, and source-format limitations. The GUI uses the same filters
+as the command-line workflow below.
 
 ## Convert DOCX or Markdown to ODT
 
