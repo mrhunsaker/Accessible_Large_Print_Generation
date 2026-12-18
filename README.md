@@ -25,8 +25,7 @@
 [![Privacy](https://img.shields.io/badge/privacy-runs%20100%25%20local-37c98b)](docs/privacy.html)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-ff6b6b)](CONTRIBUTING.md)
 [![Pull requests](https://img.shields.io/github/issues-pr/mrhunsaker/Salient-features-for-CVI)](https://github.com/mrhunsaker/Salient-features-for-CVI/pulls)
-[![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Python](https://img.shields.io/badge/python-3.13%2B-3776ab?logo=python&logoColor=white)](pyproject.toml)
+[![Python](https://img.shields.io/badge/python-3.9--3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Repo size](https://img.shields.io/github/repo-size/mrhunsaker/Salient-features-for-CVI)](https://github.com/mrhunsaker/Salient-features-for-CVI)
 [![Runs on](https://img.shields.io/badge/runs%20on-laptop%20browser-8f6cff)](#quick-start)
 [![Security policy](https://img.shields.io/badge/security-SECURITY.md-blue)](SECURITY.md)
@@ -50,7 +49,8 @@ Lua modules under `pandoc/`.
   include `+lua`).
 - `reference-doc/LargePrintTemplate-reference.odt`, which is checked in and
   does not need to be rebuilt for normal use.
-- Python 3.9+ for the optional local GUI and its tests.
+- Python 3.9–3.13 for the optional local GUI and its tests (a GUI dependency
+  is not yet compatible with Python 3.14).
 - NiceGUI 2.24.2, pinned in `requirements-gui.txt`, for the local interface.
 
 The conversion pipeline itself needs only Pandoc and Lua. The GUI additionally
