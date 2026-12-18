@@ -1248,3 +1248,14 @@ paragraph/selection, a docstring that states which original command it
 ports and cites the guide page number where possible, and a corresponding
 `test_*.py` that actually exercises it against a live headless LibreOffice
 instance — see any existing module for the pattern.
+
+
+## Automated test workflow
+
+The `.github/workflows/tests.yml` workflow installs LibreOffice Writer and the Python UNO bridge, then runs the complete headless macro regression suite:
+
+```bash
+bash lo-macros/tests/run_all_tests.sh
+```
+
+Each test starts its own headless LibreOffice session through the shared UNO harness. The CI job validates the macro layer on Linux; it does not replace manual validation in supported desktop LibreOffice installations or test every Pandoc conversion against every source format.
