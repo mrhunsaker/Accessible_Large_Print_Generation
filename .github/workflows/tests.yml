@@ -1,0 +1,36 @@
+name: LibreOffice macro tests
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - "lo-macros/**"
+      - ".github/workflows/tests.yml"
+  pull_request:
+    branches: [master, main]
+    paths:
+      - "lo-macros/**"
+      - ".github/workflows/tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: libreoffice-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  uno-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install LibreOffice and Python UNO bridge
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends libreoffice-writer python3-uno
+
+      - name: Run headless macro regression suite
+        run: bash lo-macros/tests/run_all_tests.sh
