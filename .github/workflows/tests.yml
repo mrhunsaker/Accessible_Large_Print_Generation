@@ -93,7 +93,7 @@ jobs:
       - name: Install LuaLaTeX
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends texlive-luatex texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended fonts-dejavu-core
+          sudo apt-get install -y --no-install-recommends texlive-luatex texlive-latex-recommended texlive-latex-extra texlive-plain-generic texlive-fonts-recommended fonts-dejavu-core
       - name: Render and compile the LaTeX template
         run: |
           python - <<'PY'
