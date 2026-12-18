@@ -19,9 +19,8 @@ For continuation ranges, the original inserts a DBT-specific continuation
 marker meaningful to the Duxbury Braille Translator (written in the source
 document as double-bracketed asterisk-delimited codes). That marker has no
 meaning for large-print/ODT output, so this filter tags the range as
-"$pg13-15" only, without the DBT code. (The Dx_/Braille-side port, if you
-build it, is the right place to reproduce that marker exactly --
-see docs/COMMAND_MAP.md.)
+"$pg13-15" only, without the DBT code. The DX filter retains the documented
+braille-specific markers.
 
 This filter only *tags*; it does not style the paragraph. Run
 lp-format-tagged-page-numbers.lua afterward to turn a tagged paragraph into
@@ -79,7 +78,7 @@ function Para(el)
         -- We keep it as plain text (rather than a Span with metadata) so
         -- lp-format-tagged-page-numbers.lua, or a human editing the
         -- intermediate file, can find it with a plain "$pg" search --
-        -- exactly like the Word/LO macros' own approach.
+        -- exactly like the original macros' own approach.
         return pandoc.Para({ pandoc.Str("$pg" .. value) })
     end
     return el

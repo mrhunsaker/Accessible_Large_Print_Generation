@@ -3,16 +3,12 @@ lp-format-tagged-page-numbers.lua
 
 Port of "Format Tagged Pg Numbers" (VistaType LP User Guide p.48-49): finds
 paragraphs tagged with "$pg" (see lp-tag-reference-page-numbers.lua, or
-tags added by hand / by the interactive "Manual Tag Pg Number" LO macro),
-applies the template's "Print Pg Num" paragraph style to them, and removes
-the "$pg" tag text itself, leaving just the bare reference page number.
+tags added by hand), applies the template's "Print Pg Num" paragraph style
+to them, and removes the "$pg" tag text itself, leaving just the bare
+reference page number.
 
 This is implemented as a Div wrapper with a `custom-style` attribute, which
-Pandoc's ODT writer maps directly onto the named style in the reference
-document -- verified against a real (headless) LibreOffice instance: the
-resulting paragraph resolves to the actual "Print Pg Num" style from
-LargePrintTemplate.dotx, background colour F4A3D4 and all, not just a
-same-named placeholder. See lo-macros/tests/check_customstyle.py.
+Pandoc's ODT writer maps onto the named style in the reference document.
 
 Run this AFTER lp-tag-reference-page-numbers.lua.
 

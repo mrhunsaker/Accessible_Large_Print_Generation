@@ -29,11 +29,11 @@ paragraph containing two or more sequential markers of the same family
 never occurs by accident in ordinary prose, so it's safe to run over an
 entire document unattended.
 
-"Spaced List" (bare words separated by run of spaces/tabs with no letter
+"Spaced List" (bare words separated by runs of spaces/tabs with no letter
 markers) and "Tabbed List" modes require knowing *which* paragraph the user
-means, exactly like the original -- those remain interactive-only and are
-implemented in lo-macros/vistatype/lp/formatting_tools.py, operating on the
-current selection, matching the original UX.
+means. Their explicit string-based helpers are retained in
+pandoc/lua/lp_formatting_tools.lua; this filter only auto-detects ordered
+lists.
 
 Sorting: the original defaults to "Sort in Ascending Order" (checkbox
 checked). Since markers found by this filter are already, by construction,
@@ -131,11 +131,9 @@ local function split_on_markers(inlines)
     -- unsafe trigger for an unattended batch filter; three or more
     -- same-family sequential markers on one line is a pattern that's
     -- specific enough to real horizontal exercise lists to auto-convert
-    -- with confidence. (Tested against false-positive prose during
-    -- development -- see pandoc/test/horiz2.docx.) If your source has
-    -- genuine two-choice horizontal lists that don't get caught, use the
-    -- interactive LibreOffice macro instead, which -- like the original --
-    -- operates on a paragraph you've selected, not the whole document.
+    -- with confidence. If your source has genuine two-choice horizontal
+    -- lists that don't get caught, use the explicit string helper in
+    -- pandoc/lua/lp_formatting_tools.lua for a caller-selected paragraph.
     if #segments < 3 then
         return nil
     end
