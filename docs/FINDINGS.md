@@ -1,95 +1,93 @@
-# Findings from inspecting the source files
+# Findings from inspecting the source assets
 
-Before writing any code, the three source files were actually unpacked and
-inspected on disk (not just read as PDFs) — here's what that turned up,
-since it materially shaped what was and wasn't possible to build.
+The PDFs, Office Open XML files, and upstream source were inspected as data.
+No Word document or VBA macro was executed. The uploaded assets and the
+upstream repository are different versions; their command inventories and
+style assumptions must not be merged silently.
 
-## `Word.officeUI`
+## Uploaded `Word.officeUI`
 
-A real Office ribbon/QAT customization XML file. It references exactly 45
-distinct commands via `onAction="..."` attributes:
+`reference-doc/Word.officeUI` is an Office ribbon/QAT customization XML file.
+It contains 58 controls with `onAction` attributes and **45 unique callbacks**:
 
-- `Dx_*` (17) — Braille/BANA Template macros
-- `Lp_*`/`LP_*` (17) — Large Print (VistaType LP) macros
-- `Sh_*` (5) — shared between both
+- `Dx_*` (17) — Braille/BANA macros
+- `Lp_*` (17) and `LP_*` (1) — Large Print macros
+- `Sh_*` (5) — shared macros
 - `MS_*` (3) — Word/application configuration
 - `DN_*` (2) — DAISY/NIMAS/text-file tools
 
-This list is ground truth for the full command inventory — see
-`docs/COMMAND_MAP.md` for the complete extraction and per-command status.
+The complete callback-to-disposition mapping is in
+`implementation_plan.json` under `command_map`. The newer upstream ribbon is
+mapped separately under `upstream_command_map`.
 
-## `LargePrintTemplate.dotx`
+## Uploaded `LargePrintTemplate.dotx`
 
-A clean, macro-free Word template (confirmed: no `vbaProject.bin`, just
-styles/settings/page setup). The checked-in reference ODT preserves full
-fidelity of the styles and page geometry used by the Pandoc pipeline:
+`reference-doc/LargePrintTemplate.dotx` is a macro-free OOXML template; its
+package has no `vbaProject.bin`. Static XML inspection found:
 
-- `Normal` → Tahoma 18pt, +1pt letter-spacing, 0.25in space-after
-- `Heading 1` → 28pt bold, +2pt letter-spacing (based on Normal)
-- `Print Pg Num` → top/bottom border, `#F4A3D4` pink shading, right tab
-  stop at 10598 twips, `keepNext`
-- 22 accessibility contrast styles: `Para*`/`Box*` are **paragraph**
-  styles (whole-paragraph background/border color); `Words*`/`Text*` are
-  **character** styles (selected-word/phrase color or highlight) — this
-  split wasn't obvious from the guide text alone, only from the raw XML's
-  `w:type="paragraph"` vs `w:type="character"` attribute
-- Page geometry: Letter (8.5×11in), 0.5in margins all around
+- 444 style definitions. Custom large-print styles include List/List 2–5,
+  TOC1–TOC5, one-point, Box, Para, Words, Text, PrintPgNum, and the named
+  yellow/gray table styles.
+- `Normal` uses 18 pt text (OOXML `w:sz="36"` half-points), and Heading 1 uses
+  28 pt (`w:sz="56"`). Paragraph and character styles must be distinguished;
+  for example, `Para*`/`Box*` are paragraph styles while `Words*`/`Text*` are
+  character styles.
+- `PrintPgNum` has top/bottom borders, `#F4A3D4` shading, a right tab stop at
+  10598 twips, and `keepNext`.
+- The section is US Letter (12240 × 15840 twips), with 720-twip (0.5-inch)
+  margins and zero gutter.
+- `customizations.xml` contains keyboard/style command metadata.
 
-This is used directly as the Pandoc `--reference-doc`.
+The checked-in ODT remains the legacy Pandoc reference-document path. The
+DOTX is now available for direct style and geometry comparisons; it should not
+be assumed to be byte-for-byte identical to the ODT.
 
-## `LPandBRL.dotm` — VBA stomping (the important one)
+## Uploaded `LPandBRL.dotm`
 
-Extracting the VBA source with `oletools.olevba` produced a flagged
-warning: **"Suspicious VBA Stomping"** — the visible source code doesn't
-match the compiled p-code that Word actually executes when the macros run.
-This was verified concretely, not just taken on the tool's say-so:
+`reference-doc/LPandBRL.dotm` is an OOXML macro-enabled template containing
+`word/vbaProject.bin`. Static inspection with `olevba 0.60.2` listed 45 VBA
+macro streams and recovered form source and strings. Its generic in-memory
+VBA-stomping message is not a determination of maliciousness or proof that all
+source is unavailable.
 
-1. Cleanly extracted all 45 real "VBA MACRO" code streams (filtering out
-   ~190 `"VBA FORM STRING"` entries, which turned out to be garbled binary
-   picture-resource data embedded in UserForms, not code).
-2. Searched the ~45 extracted modules for the actual ribbon-callback
-   entry points — `Dx_Attach_BANA_Template`, `Lp_Horz_List_To_Vertical`,
-   `Sh_Doc_Info`, all 45 names from `Word.officeUI`. **None of them exist
-   anywhere in the extracted source.**
-3. Listed every `Sub`/`Function` name that IS present: one hundred percent
-   of them are UserForm button-click handlers (`CmdOkay_Click`,
-   `CmdCancel_Click`, and similar), each just calling out to a *differently
-   named* worker macro via `Application.Run MacroName:="..."` — a dynamic
-   string-based dispatch, so even the visible click-handlers don't
-   reference the real logic by a name that shows up in a static search.
+The uploaded DOTM is useful for discovering worker names, dialog options, and
+literal markers, but it is not a complete, reliable decompilation of every
+worker macro. Its own `styles.xml` contains only four styles and its section
+margins are 1 inch, so it is not a drop-in large-print reference template.
+No macro was run.
 
-Net effect: **the actual implementations of all ~150 real macros are not
-recoverable from this file.** What's readable is dialog/form scaffolding —
-genuinely useful for confirming exact option wording and structure (e.g.
-the Horizontal-List-to-Vertical dialog's three list-type radio buttons, or
-the Dashes/Primes/Fractions button-grid layout), but it contains no
-algorithm bodies.
+## Upstream full source
 
-This isn't necessarily evidence of malicious intent — VBA source-
-protection tools that deliberately strip visible source while leaving
-compiled p-code intact produce exactly this same signature, and plenty of
-legitimate freeware authors use them to protect their work from casual
-copying. But it does mean this project is a **reconstruction from the two
-PDF user guides** (43 and 162 pages, both read in full), not a translation
-of existing code — which is a meaningfully different, more judgment-heavy
-undertaking, and the reason this was built incrementally with real testing
-at each step rather than all at once.
+The original project is now available at
+[jerrywhittaker/vistatype-lp](https://github.com/jerrywhittaker/vistatype-lp).
+The inspected commit is `63e142d941d44ff2e9e18bf67e60ab92b38f11cd` on `main`.
+It contains full VBA source in `src/vba/LPandBrlMacros.bas` (218 procedure
+definitions), ribbon callbacks, forms, templates, and documentation.
 
-### One concrete consequence: an invented detail was caught and removed
+The upstream README/LICENSE identify GNU GPL v3, and the VBA header says
+version 3 or later. This is a behavioral reference, not permission to copy or
+closely translate code without reviewing the license and provenance
+obligations. No upstream VBA is included in this repository's Pandoc code.
+The license/provenance review is a phase-1 item in `implementation_plan.json`.
 
-While writing `pandoc/filters/dx-format-spelling-list.lua`, an early
-draft invented a plausible-looking DBT bracket code
-(`[[*unc*]]...[[*unc-e*]]`) for "render this span uncontracted," by
-analogy with the *real* DBT codes the guide does spell out verbatim
-elsewhere (`$pg`, the continuation-page code, the letter-sign code, the
-fraction codes). On review, the guide never actually states literal
-syntax for this one — so that invented code was removed before it could
-ship. Getting a DBT bracket code wrong isn't a cosmetic bug: it risks
-producing genuinely incorrect braille for a blind reader. The shipped
-version does only the mechanical, verifiably-correct part (duplicating
-the text) and says plainly, in the function's docstring, what it doesn't
-know — see that function for the full explanation.
+## Consequences for the Pandoc implementation
 
-This is flagged here explicitly as a reminder for anyone extending this
-project: where a DBT/BANA bracket code isn't directly quoted in a guide,
-don't guess at one — ask, or leave it out and say so.
+- **Reference-page continuation:** the current DX code emits `[[*lec*]]` for
+  ranges, while upstream VBA explicitly emits `[[*lec*]][[*i*]]`. This is a
+  verification and regression-test item, not a detail to guess.
+- **Spelling lists:** upstream form source applies an `Uncontracted` character
+  style to the second copy. That style is not present in either supplied
+  `styles.xml`; the official BANA template is needed. Do not invent a DBT
+  bracket code for uncontracted braille.
+- **Exercises and reference pages:** upstream VBA explicitly names
+  `Exercise1`, `Exercise2`, `Ex2Nemeth2`, `[[*kps*]]`, `[[*kpe*]]`, and the
+  literary/Nemeth reference-page styles. These are test references, subject to
+  authoritative BANA/DBT assets and expert review.
+- **Templates differ:** DOTX and DOTM have different style catalogs and page
+  margins. Use the appropriate asset for the appropriate purpose.
+- **Large-print sizing:** upstream describes preserving the reader's character
+  size rather than shrinking text to fit. Table and picture reflow must not
+  become a reason to reduce font size.
+
+See `implementation_plan.json` for the complete source citations, portability
+limits, dependencies, tests, and implementation phases.

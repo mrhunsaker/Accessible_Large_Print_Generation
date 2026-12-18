@@ -214,21 +214,16 @@ Test production documents before relying on exact parity with the original
 add-in. This is a reconstruction from documented behavior, not a certified
 line-by-line translation.
 
-## License
+## Upstream source and license
 
-The original VistaType LP / BANA Macros add-in's license (quoted from its
-user guide) grants broad rights:
-
-> Permission is hereby granted, free of charge, to any individual or
-> organization obtaining a copy of this software and its associated
-> documentation files, to use the Software without restriction for
-> personal, educational, or commercial use. ... The Software is provided
-> "as is," without any warranties or conditions of any kind.
-
-This repository's code is a new, independent implementation built from the
-original's documented behavior, not its source. No license file is checked
-in yet; add one before treating this as a formally licensed open-source
-project.
+The behavioral reference is the original
+[`jerrywhittaker/vistatype-lp`](https://github.com/jerrywhittaker/vistatype-lp)
+repository at commit `63e142d9`. Its README/LICENSE identify GNU GPL v3, and
+its VBA header says version 3 or later. This repository does not include the
+upstream VBA source. Review the upstream license and provenance obligations
+before close translation, adaptation, or distribution; see
+[`implementation_plan.json`](implementation_plan.json) for the phase-1 review
+item. No project `LICENSE` file is currently checked in.
 
 ## Acknowledgments
 

@@ -1,9 +1,16 @@
 # Command map: original commands to Pandoc/Lua
 
-The original ribbon inventory contained 45 commands. This map records where
-each reusable behavior lives now. The Python/UNO implementation has been
+The uploaded ribbon inventory contained 45 unique commands (17 `Dx_*`, 17
+`Lp_*`, one `LP_*`, five `Sh_*`, three `MS_*`, and two `DN_*`). This map records
+where each reusable behavior lives now. The Python/UNO implementation has been
 removed; “not representable” means the operation depends on a live word-
 processor document or interactive UI rather than on Pandoc's AST.
+
+The upstream [`jerrywhittaker/vistatype-lp`](https://github.com/jerrywhittaker/vistatype-lp)
+repository at commit `63e142d9` is a newer, full-source behavioral reference
+with 44 ribbon callbacks. It is not the same inventory as the uploaded files.
+See `implementation_plan.json` for both `command_map` and `upstream_command_map`,
+plus the upstream GPL/license-provenance review item.
 
 ## Shared commands
 

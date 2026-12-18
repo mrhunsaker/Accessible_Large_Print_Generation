@@ -1,0 +1,1625 @@
+{
+  "schema_version": "1.0",
+  "plan_id": "vistatype-guide-gap-plan",
+  "title": "VistaType and BANA guide and Word-asset gap implementation plan",
+  "status": "planning_only",
+  "execution_status": "not_started",
+  "purpose": "Identify original functions not yet fully implemented and record a safe implementation sequence for Pandoc/Lua and the template system.",
+  "source_key": {
+    "lp": "VistaType_UserGuides/User Guide for VistaType Version 2.0.pdf (162 PDF pages)",
+    "bana": "VistaType_UserGuides/User Guide V3.3  for BANA Macros for 2.0.pdf (43 PDF pages)",
+    "officeUI": "reference-doc/Word.officeUI",
+    "dotx": "reference-doc/LargePrintTemplate.dotx",
+    "dotm": "reference-doc/LPandBRL.dotm (static inspection only)",
+    "upstream": "https://github.com/jerrywhittaker/vistatype-lp at commit 63e142d9 (read-only behavioral reference)"
+  },
+  "reference_convention": "Guide page numbers are one-based PDF pages, not printed footer numbers. Word assets are cited by package part or static-inspection source.",
+  "word_asset_findings": [
+    {
+      "id": "officeUI",
+      "findings": [
+        "45 unique onAction callback names across 58 controls, with labels and built-in QAT controls.",
+        "The command_map below accounts for every callback."
+      ]
+    },
+    {
+      "id": "dotx",
+      "findings": [
+        "Macro-free OOXML template; no vbaProject.bin.",
+        "444 styles, including List/List 2–5, TOC1–TOC5, one-point, Box, Para, Words, Text, PrintPgNum, and three named table styles.",
+        "Normal is 18 pt, Heading 1 is 28 pt, page is US Letter, margins are 0.5 inch, and gutter is zero.",
+        "customizations.xml contains keyboard/style command metadata."
+      ]
+    },
+    {
+      "id": "dotm",
+      "findings": [
+        "OOXML macro-enabled template containing word/vbaProject.bin; olevba listed 45 VBA macro streams.",
+        "Static extraction recovered form source and strings, including cleanup, table, picture, validation, exercise, and DBT-related names/literals.",
+        "Its styles.xml has only four styles and its section margins are 1 inch; it is not a drop-in large-print reference template.",
+        "No macro was executed."
+      ]
+    }
+  ],
+  "inspection_limits": [
+    "The uploaded DOTM was inspected statically; its VBA was not executed.",
+    "The upstream repository supplies full VBA source, so it is the preferred behavioral reference for exact worker behavior.",
+    "The uploaded DOTM and upstream main are different versions; do not merge their command inventories or style assumptions.",
+    "Official BANA template/style definitions and DBT documentation remain required for braille-exact output.",
+    "Upstream is GPL-licensed; license/provenance review is required before close translation or distribution."
+  ],
+  "planning_rules": [
+    "This is a plan only; no item in implementation_plan has been implemented or run.",
+    "Pandoc Lua can transform AST/string data but cannot reproduce a Word cursor, selection, dialog, confirmation, view, or application configuration.",
+    "Do not invent DBT/BANA codes or style names. Use authoritative assets and expert review for braille output.",
+    "The spelling-list Uncontracted style and all BANA-specific styles must come from the official template, not be guessed.",
+    "Word-only operations are listed separately rather than replaced with no-op Lua functions.",
+    "Upstream main and the uploaded Word assets are different versions; command_map covers the uploaded 45 callbacks and upstream_command_map covers the newer 44 callbacks.",
+    "Upstream’s large-print rule is to preserve the reader’s character size rather than shrink text to fit; use reflow, table, and picture adjustments instead.",
+    "Review upstream GPL/source provenance before copying or closely translating implementation code; this plan does not copy VBA."
+  ],
+  "implemented_functions": [
+    {
+      "id": "title-case",
+      "status": "implemented",
+      "locations": [
+        "pandoc/filters/sh-apply-title-case.lua"
+      ],
+      "sources": [
+        "lp:29",
+        "bana:15"
+      ],
+      "note": "Whole-paragraph/plain-block title casing exists; cursor selection is not reproduced."
+    },
+    {
+      "id": "lp-reference-basic",
+      "status": "implemented",
+      "locations": [
+        "pandoc/filters/lp-tag-reference-page-numbers.lua",
+        "pandoc/filters/lp-format-tagged-page-numbers.lua",
+        "pandoc/lua/lp_reference_pages.lua",
+        "pandoc/filters/lp-template-reference-page.lua"
+      ],
+      "sources": [
+        "lp:57-58"
+      ],
+      "note": "Basic standalone page tagging, formatting, and template output exist; stricter classification and validation are separate gaps."
+    },
+    {
+      "id": "dx-reference-basic",
+      "status": "implemented",
+      "locations": [
+        "pandoc/filters/dx-tag-reference-page-numbers.lua",
+        "pandoc/filters/dx-format-tagged-page-numbers.lua",
+        "pandoc/lua/dx_reference_pages.lua"
+      ],
+      "sources": [
+        "bana:22-26"
+      ],
+      "note": "Basic UEB/EBAE tagging and inter-paragraph formatting exist; continuation syntax and embedded pages need verification."
+    },
+    {
+      "id": "horizontal-list-basic",
+      "status": "implemented",
+      "locations": [
+        "pandoc/filters/lp-horizontal-list-to-vertical.lua",
+        "pandoc/lua/lp_formatting_tools.lua"
+      ],
+      "sources": [
+        "lp:61",
+        "bana:28-29"
+      ],
+      "note": "Safe ordered auto-detection and explicit string modes exist; scope and sorting are incomplete."
+    },
+    {
+      "id": "linear-math-basic",
+      "status": "implemented",
+      "locations": [
+        "pandoc/filters/lp-compress-linear-math.lua",
+        "pandoc/filters/dx-compress-linear-math.lua",
+        "pandoc/lua/lp_formatting_tools.lua"
+      ],
+      "sources": [
+        "lp:64",
+        "bana:31-32"
+      ],
+      "note": "Plain linear-text compression exists; structured math and selection workflows do not."
+    },
+    {
+      "id": "lp-exercise-basic",
+      "status": "implemented",
+      "locations": [
+        "pandoc/filters/lp-format-exercise-levels.lua",
+        "pandoc/lua/lp_formatting_tools.lua"
+      ],
+      "sources": [
+        "lp:58-60"
+      ],
+      "note": "List/List 2 and fixed-length fill-in helpers exist; group scope and right-margin lines are incomplete."
+    },
+    {
+      "id": "dx-character-tools-basic",
+      "status": "implemented",
+      "locations": [
+        "pandoc/lua/dx_formatting_tools.lua",
+        "pandoc/filters/dx-encode-fractions.lua"
+      ],
+      "sources": [
+        "bana:30-31"
+      ],
+      "note": "Dash/prime helpers and documented fraction markers exist; date-safe selection is missing."
+    },
+    {
+      "id": "dx-spelling-duplication",
+      "status": "implemented",
+      "locations": [
+        "pandoc/filters/dx-format-spelling-list.lua"
+      ],
+      "sources": [
+        "bana:27",
+        "dotm:spelling-form"
+      ],
+      "note": "Mechanical duplication exists; it is not uncontracted-braille encoding."
+    },
+    {
+      "id": "daisy-nimas-text-basic",
+      "status": "implemented",
+      "locations": [
+        "pandoc/lua/dn_tools.lua"
+      ],
+      "sources": [
+        "lp:67-68",
+        "bana:32-33"
+      ],
+      "note": "String helpers for XML page tags and hard-wrapped text exist; XML coverage needs representative fixtures."
+    },
+    {
+      "id": "editable-template-baseline",
+      "status": "implemented",
+      "locations": [
+        "template_system/",
+        "templates/theme.json",
+        "templates/",
+        "pandoc/filters/lp-template-reference-page.lua"
+      ],
+      "sources": [
+        "lp:45-54",
+        "dotx:styles.xml"
+      ],
+      "note": "The project supports 14–42 pt baselines, accessible fonts, editable DOCX/ODT/LaTeX bases, striped tables, caption/reference colors, running headers, and footer page numbers."
+    }
+  ],
+  "implementation_plan": [
+    {
+      "id": "template-media-page-settings",
+      "name": "Attach-template output media and page parameters",
+      "status": "partial",
+      "phase": 2,
+      "priority": "high",
+      "sources": [
+        "lp:45-54",
+        "dotx:document.xml",
+        "dotm:document.xml"
+      ],
+      "current": "The theme supports font size/family, page width/height, and one margin; CLI and GUI expose font choices.",
+      "gap": "Paper/screen presets, orientation, independent margins, duplex/mirroring, binding width, screen sizing, and validation are missing. DOTX has 0.5-inch margins while DOTM has 1-inch margins, so they are not interchangeable references.",
+      "work": [
+        "Extend theme validation and CLI/GUI controls while preserving the 24 pt default and 14–42 pt range.",
+        "Map supported settings to DOCX/ODT/LaTeX geometry; keep Word application settings external."
+      ],
+      "dependencies": [],
+      "tests": "Theme and output-geometry tests for portrait/landscape, custom margins, binding, and invalid combinations.",
+      "portability": "Portable document settings; live Word attachment is excluded."
+    },
+    {
+      "id": "vista-type-style-catalog",
+      "name": "VistaType paragraph and character style catalog",
+      "status": "partial",
+      "phase": 2,
+      "priority": "high",
+      "sources": [
+        "lp:31-40",
+        "dotx:styles.xml",
+        "dotx:customizations.xml"
+      ],
+      "current": "The legacy reference and editable templates provide a subset of styles.",
+      "gap": "DOTX contains 444 styles and custom List, TOC, one-point, Box, Para, Words, Text, PrintPgNum, and table styles, but the editable template system does not map the full catalog or paragraph-versus-character behavior.",
+      "work": [
+        "Create an explicit style catalog with IDs, names, scope, colors, and output mappings.",
+        "Add supported DOCX/ODT/LaTeX styles and AST custom-style mappings; document visual limitations."
+      ],
+      "dependencies": [
+        "template-media-page-settings"
+      ],
+      "tests": "Style-schema and DOCX/ODT XML checks plus LaTeX/visual review.",
+      "portability": "Portable where the output format supports the style; no unverified visual parity claim."
+    },
+    {
+      "id": "paragraph-layout-style-equivalents",
+      "name": "Paragraph spacing and pagination style equivalents",
+      "status": "missing",
+      "phase": 2,
+      "priority": "medium",
+      "sources": [
+        "lp:28",
+        "bana:14-15",
+        "officeUI:onAction"
+      ],
+      "current": "No general control exists for no-space-after, keep-with-next, move-to-next-page, or keep-lines-together.",
+      "gap": "The original cursor toggles are not portable, and there is no explicit style-based alternative for Pandoc users.",
+      "work": [
+        "Define opt-in marked-Div/custom-style intents for the four layout operations.",
+        "Map supported DOCX/ODT/LaTeX paragraph properties and report unsupported formats."
+      ],
+      "dependencies": [
+        "vista-type-style-catalog"
+      ],
+      "tests": "AST mapping and output-property tests, including unsupported-format warnings.",
+      "portability": "Style equivalents only; literal Word toggle state is not portable."
+    },
+    {
+      "id": "character-value-utility",
+      "name": "Character ANSI and Unicode value inspector",
+      "status": "missing",
+      "phase": 1,
+      "priority": "medium",
+      "sources": [
+        "lp:56-57",
+        "bana:21-22",
+        "officeUI:onAction"
+      ],
+      "current": "No character-value helper or GUI utility exists.",
+      "gap": "The guides inspect the character beside a Word cursor; a batch pipeline has no cursor but can inspect explicit input.",
+      "work": [
+        "Add a pure Lua function for explicit text returning Unicode code point, decimal/hex, UTF-8 bytes, and well-defined ANSI values.",
+        "Add a GUI utility without inferring cursor position."
+      ],
+      "dependencies": [],
+      "tests": "ASCII, Unicode, combining-character, multi-character, and ambiguous-ANSI tests.",
+      "portability": "Portable for explicit input; cursor inspection is not portable."
+    },
+    {
+      "id": "selected-cleanup-scope",
+      "name": "Selected-cleanup scope model",
+      "status": "partial",
+      "phase": 1,
+      "priority": "high",
+      "sources": [
+        "lp:56",
+        "bana:21",
+        "dotm:cleanup-forms"
+      ],
+      "current": "Existing cleanup filters operate on whole documents or paragraphs.",
+      "gap": "The original macros require a selected range and ending paragraph mark; Pandoc has no Word selection.",
+      "work": [
+        "Define an explicit marked-Div or caller-supplied block range and a string-helper path.",
+        "Apply cleanup only in scope and expose explicit input in the GUI."
+      ],
+      "dependencies": [],
+      "tests": "Scoped/unscoped, boundary, empty-selection, and outside-content preservation tests.",
+      "portability": "Explicit AST/string scope is portable; Word selection is not."
+    },
+    {
+      "id": "lp-cleanup-completeness",
+      "name": "Large-print common-error cleanup coverage",
+      "status": "partial",
+      "phase": 1,
+      "priority": "high",
+      "sources": [
+        "lp:46-47",
+        "lp:55",
+        "dotm:cleanup-forms"
+      ],
+      "current": "The LP filter handles selected dash runs/spaces, small caps, numeric primes, and paragraph-edge whitespace.",
+      "gap": "The guide and DOTM forms also identify punctuation spacing, optional hyphens, italic/dashed-underline conversion, style normalization, text boxes/frames, drop caps, hyperlinks, manual breaks, and section breaks.",
+      "work": [
+        "Implement deterministic AST-safe text rules with idempotence fixtures.",
+        "Use a source-format preprocessor for Word objects; never silently delete content or images."
+      ],
+      "dependencies": [
+        "selected-cleanup-scope"
+      ],
+      "tests": "Rule-by-rule fixtures and DOCX structural tests with unsupported-structure warnings.",
+      "portability": "Text AST cleanup is portable; anchored Word structures need external handling."
+    },
+    {
+      "id": "dx-cleanup-completeness",
+      "name": "BANA common-error cleanup coverage",
+      "status": "partial",
+      "phase": 1,
+      "priority": "high",
+      "sources": [
+        "bana:19-20",
+        "dotm:cleanup-forms"
+      ],
+      "current": "The DX filter handles selected dash/space rules, repeated spaces, small caps, and numeric primes with UEB/EBAE differences.",
+      "gap": "The guide and forms additionally identify smart quotes, quote-edge spacing, automatic lists, breaks, shading, image confirmation/deletion, text boxes/frames, hyperlinks, bullets, and nonbreaking spaces.",
+      "work": [
+        "Implement unambiguous text/AST rules with explicit translation-mode validation.",
+        "Require explicit image policy and source-format handling; preserve MathType and unsupported objects."
+      ],
+      "dependencies": [
+        "selected-cleanup-scope"
+      ],
+      "tests": "UEB/EBAE, quote/list/break/shading, idempotence, and image-preservation tests.",
+      "portability": "Text cleanup is portable; confirmations, Word objects, and DBT translation are external."
+    },
+    {
+      "id": "hyperlink-break-cleanup",
+      "name": "Hyperlink, manual-break, and section-break cleanup",
+      "status": "missing",
+      "phase": 1,
+      "priority": "high",
+      "sources": [
+        "lp:24",
+        "lp:56",
+        "bana:19-20",
+        "dotm:cleanup-forms"
+      ],
+      "current": "No dedicated filter covers hyperlink conversion/removal, manual line breaks, page/column/section breaks, or section-break replacement.",
+      "gap": "DOTM cleanup forms name these operations, but their Word object-model behavior is not fully recoverable from static form source alone.",
+      "work": [
+        "Define safe AST transformations for hyperlinks and manual breaks where the source representation is known.",
+        "Handle section/page/column breaks in a source-format preprocessor with content-preservation tests."
+      ],
+      "dependencies": [
+        "selected-cleanup-scope"
+      ],
+      "tests": "Hyperlink, manual-break, section-break, and unsupported-structure fixtures.",
+      "portability": "Partial; exact Word section/frame behavior requires source-format handling."
+    },
+    {
+      "id": "paragraph-mark-scope-and-skip-code",
+      "name": "Paragraph-mark cleanup scope and braille blank-line alternative",
+      "status": "partial",
+      "phase": 1,
+      "priority": "medium",
+      "sources": [
+        "lp:55",
+        "bana:20-21",
+        "dotm:static-strings"
+      ],
+      "current": "The shared filter collapses consecutive empty paragraphs globally.",
+      "gap": "Selection scope and a safe BANA blank-line alternative are missing; DOTM strings are leads for skip-line syntax, not permission to guess.",
+      "work": [
+        "Add explicit scope to paragraph-mark cleanup.",
+        "Verify any BANA skip-line syntax against the authoritative template before emitting it; warn about global braille cleanup."
+      ],
+      "dependencies": [
+        "selected-cleanup-scope"
+      ],
+      "tests": "Scoped, boundary, idempotence, and verified-BANA syntax tests.",
+      "portability": "Partial; DBT output requires authoritative syntax and expert review."
+    },
+    {
+      "id": "reference-page-classification",
+      "name": "Strict reference-page classification and continuation verification",
+      "status": "partial",
+      "phase": 1,
+      "priority": "high",
+      "sources": [
+        "lp:57",
+        "bana:22-23",
+        "dotm:static-strings",
+        "upstream:LPandBrlMacros.bas:2294-2790"
+      ],
+      "current": "LP and DX filters/modules classify standalone Arabic, lettered, range, and Roman-numeral strings with duplicated logic.",
+      "gap": "Roman numerals need strict I–CCC parsing. Current DX ranges emit [[*lec*]], while upstream VBA explicitly emits [[*lec*]][[*i*]] for continuation pages; align only with regression tests and braille expert review.",
+      "work": [
+        "Centralize classification and implement strict Roman-numeral parsing.",
+        "Verify continuation and letter-sign syntax against authoritative BANA/DBT material; report invalid values instead of guessing.",
+        "Use the upstream VBA continuation form as the behavioral reference, but verify the final DBT output before release."
+      ],
+      "dependencies": [],
+      "tests": "Roman boundary, Arabic/lettered/range, false-positive, UEB/EBAE, and continuation-syntax tests.",
+      "portability": "Portable classification; braille-exact continuation output is verification-blocked."
+    },
+    {
+      "id": "reference-page-validation-report",
+      "name": "Reference-page validation report",
+      "status": "partial",
+      "phase": 1,
+      "priority": "high",
+      "sources": [
+        "lp:57",
+        "bana:23-25",
+        "dotm:validation-form"
+      ],
+      "current": "Lua modules return tagged entries with kind/order information and the GUI has a basic validation utility.",
+      "gap": "Missing pages, duplicates, false tags, and comprehensive sequence checks are incomplete; Word Navigation Pane and temporary-document workflows are not portable.",
+      "work": [
+        "Extend the pure Lua validator with invalid, duplicate, ordering, and safely detectable gap reports.",
+        "Show structured results in the GUI and mark inferred gaps for human review."
+      ],
+      "dependencies": [
+        "reference-page-classification"
+      ],
+      "tests": "Missing, duplicate, out-of-order, malformed, false-tag, large-input, and ambiguous-sequence tests.",
+      "portability": "Portable report generation; Word-specific validation interfaces are excluded."
+    },
+    {
+      "id": "manual-reference-page-tagging",
+      "name": "Explicit manual reference-page tagging",
+      "status": "partial",
+      "phase": 2,
+      "priority": "medium",
+      "sources": [
+        "lp:58",
+        "bana:23-25",
+        "officeUI:onAction"
+      ],
+      "current": "Pure Lua manual-tag helpers and GUI actions accept text rather than a Word cursor.",
+      "gap": "There is no general AST manual-tag operation, and the EBAE lowercase-Roman workflow is not separately exposed.",
+      "work": [
+        "Add an opt-in manual-tag filter or marked-AST operation with validated translation/value handling.",
+        "Document the string utility as the cursor-free alternative and prevent duplicate tags."
+      ],
+      "dependencies": [
+        "reference-page-classification"
+      ],
+      "tests": "Manual LP/DX, UEB/EBAE lowercase-Roman, and duplicate-tag tests.",
+      "portability": "Explicit values are portable; cursor placement is not."
+    },
+    {
+      "id": "reference-page-format-preservation",
+      "name": "Reference-page formatting preservation",
+      "status": "partial",
+      "phase": 2,
+      "priority": "high",
+      "sources": [
+        "lp:58",
+        "bana:26",
+        "dotm:static-strings",
+        "upstream:LPandBrlMacros.bas:891-1310"
+      ],
+      "current": "LP/DX filters remove a leading $pg tag and wrap a plain paragraph in a custom-style Div.",
+      "gap": "Stringification can discard inline structure, and previously styled or embedded BANA reference pages are not explicitly protected. Upstream also distinguishes RefPageNumber, RefPageNemeth, RefPageNumberEmbed, and RefPageNemethEmbed styles.",
+      "work": [
+        "Preserve inline content and limit formatting to explicitly tagged standalone paragraphs.",
+        "Recognize existing reference-page styles and test DOCX/ODT/LaTeX output.",
+        "Include literary and Nemeth reference-page style variants in the style catalog and preservation tests."
+      ],
+      "dependencies": [
+        "reference-page-classification",
+        "reference-page-validation-report"
+      ],
+      "tests": "Inline preservation, already-styled, embedded-page, and output-format tests.",
+      "portability": "Portable for supported AST/template mappings."
+    },
+    {
+      "id": "bana-embedded-reference-pages",
+      "name": "BANA embedded mid-paragraph reference pages",
+      "status": "missing",
+      "phase": 3,
+      "priority": "high",
+      "sources": [
+        "bana:26",
+        "officeUI:onAction",
+        "dotm:static-strings",
+        "upstream:LPandBrlMacros.bas:1188-1310"
+      ],
+      "current": "Only the inter-paragraph BANA reference-page custom-style path is implemented.",
+      "gap": "Embed/unembed commands exist in both ribbon inventories. Upstream VBA names RefPageNumber, RefPageNemeth, RefPageNumberEmbed, and RefPageNemethEmbed; none of those complete style definitions is supplied here.",
+      "work": [
+        "Obtain official BANA style definitions before choosing names or mappings.",
+        "Implement explicit two-way AST conversions with surrounding-text preservation, or report a dependency error.",
+        "Obtain all four literary/Nemeth style definitions before implementing either conversion direction."
+      ],
+      "dependencies": [
+        "reference-page-format-preservation",
+        "Official BANA template and style definitions"
+      ],
+      "tests": "Round-trip and surrounding-text tests plus dependency-error tests.",
+      "portability": "Blocked pending authoritative BANA assets; no guessed style or DBT code."
+    },
+    {
+      "id": "lp-exercise-group-formatting",
+      "name": "LP exercise group formatting and fill-in styling",
+      "status": "partial",
+      "phase": 2,
+      "priority": "high",
+      "sources": [
+        "lp:58-59",
+        "dotm:cleanup-forms"
+      ],
+      "current": "The LP filter applies List/List 2 using a numbered-prefix heuristic and substitutes fixed-length fill-ins.",
+      "gap": "The original requires an explicit exercise-only selection and underlined fill-in presentation; the current filter restyles every nonempty paragraph.",
+      "work": [
+        "Add an explicit exercise-group AST representation and preserve group boundaries/inline formatting.",
+        "Map fill-ins to an accessible underlined style where supported."
+      ],
+      "dependencies": [
+        "selected-cleanup-scope",
+        "vista-type-style-catalog"
+      ],
+      "tests": "Single/multi-level, mixed-content, fill-in, and underline-output tests.",
+      "portability": "Explicit groups are portable; Word selection is not."
+    },
+    {
+      "id": "fill-in-line-right-margin",
+      "name": "Right-margin and repeated fill-in lines",
+      "status": "partial",
+      "phase": 2,
+      "priority": "medium",
+      "sources": [
+        "lp:59-60",
+        "dotm:fill-in-form"
+      ],
+      "current": "The Lua helper generates fixed-length lines from 1 through 21 underscores and the GUI exposes length.",
+      "gap": "Right-margin and multiple margin-to-margin lines are missing; cursor insertion and current-style inheritance are unavailable in a batch AST.",
+      "work": [
+        "Add explicit string/AST right-margin helpers with validated repeated counts.",
+        "Map tab stops/borders per output format and expose limitations in the GUI."
+      ],
+      "dependencies": [
+        "lp-exercise-group-formatting",
+        "vista-type-style-catalog"
+      ],
+      "tests": "One/multiple-line, output-layout, invalid-count, and unsupported-format tests.",
+      "portability": "Partial; right-margin layout is format-dependent."
+    },
+    {
+      "id": "horizontal-list-selection-and-sorting",
+      "name": "Horizontal-list selection, multi-paragraph input, and sorting",
+      "status": "partial",
+      "phase": 2,
+      "priority": "medium",
+      "sources": [
+        "lp:61",
+        "bana:28-29",
+        "dotm:list-forms"
+      ],
+      "current": "Safe ordered auto-detection and explicit ordered/spaced/tabbed string modes exist; filter sorting is ascending.",
+      "gap": "The guides support selected/multi-paragraph input and an optional ascending-sort checkbox; current scope and inline/math preservation are incomplete.",
+      "work": [
+        "Add explicit block scope and multi-paragraph handling.",
+        "Add validated sort ordering and avoid unsafe decimal/math conversion."
+      ],
+      "dependencies": [
+        "selected-cleanup-scope"
+      ],
+      "tests": "Ordered/spaced/tabbed, multi-paragraph, sort-order, decimal/math, and inline-preservation tests.",
+      "portability": "Explicit scopes are portable; Word selection is not."
+    },
+    {
+      "id": "math-selection-and-structure",
+      "name": "Linear-math selection and structure preservation",
+      "status": "partial",
+      "phase": 1,
+      "priority": "high",
+      "sources": [
+        "lp:64",
+        "bana:31-32",
+        "dotm:math-forms"
+      ],
+      "current": "Separate LP/DX filters compress plain paragraph text with variant-specific comparison spacing.",
+      "gap": "The original supports selected math and confirmation, excludes MathType/image math, and current filters can flatten an entire paragraph.",
+      "work": [
+        "Restrict transformation to marked math spans/paragraphs and preserve non-math inline content.",
+        "Add GUI confirmation and verify exact spacing/comparison behavior; exclude structured math."
+      ],
+      "dependencies": [
+        "selected-cleanup-scope"
+      ],
+      "tests": "LP/DX symbols, mixed prose/math, inline preservation, and TeX/MathML/image exclusion tests.",
+      "portability": "Linear text only; MathType, image math, cursor selection, and dialogs are not portable."
+    },
+    {
+      "id": "fraction-selection-and-date-safety",
+      "name": "Fraction encoding selection and date safety",
+      "status": "partial",
+      "phase": 1,
+      "priority": "high",
+      "sources": [
+        "bana:30-31",
+        "dotm:dashes-form"
+      ],
+      "current": "The DX module/filter inserts compact Unicode fractions or documented DBT markers and encodes numeric slash fractions.",
+      "gap": "The guide warns against dates such as 12/25 and requires selection; the current filter scans without a date guard or scope.",
+      "work": [
+        "Restrict encoding to explicit selection/marked AST scope.",
+        "Add conservative date detection and review ambiguous slash values; verify every emitted marker."
+      ],
+      "dependencies": [
+        "selected-cleanup-scope"
+      ],
+      "tests": "Dates, ordinary/decimal fractions, mixed prose, scope, and marker-verification tests.",
+      "portability": "Portable for explicit text/AST scope; no new DBT syntax without verification."
+    },
+    {
+      "id": "spelling-list-ordered-spacing-and-encoding",
+      "name": "Spelling-list ordering, spacing, and uncontracted styling",
+      "status": "partial",
+      "phase": 2,
+      "priority": "high",
+      "sources": [
+        "bana:27",
+        "dotm:spelling-form",
+        "upstream:src/forms/Dx_Spelling_List_Options_Form.frm"
+      ],
+      "current": "The DX filter duplicates each nonempty paragraph with two spaces.",
+      "gap": "Ordered/unordered lists, one/two-space options, and uncontracted styling are incomplete. Upstream form source duplicates the second copy with ActiveDocument.Styles(\"Uncontracted\"); that style is not in either supplied styles.xml, so the official BANA template is required.",
+      "work": [
+        "Implement explicit list scope and configurable spacing.",
+        "Map the second copy to an Uncontracted custom style only when the authoritative style exists; never invent a DBT bracket code.",
+        "Use the upstream Uncontracted style mapping as the behavioral reference, subject to the official BANA style asset and license review."
+      ],
+      "dependencies": [
+        "selected-cleanup-scope",
+        "Official BANA template and Uncontracted style definition"
+      ],
+      "tests": "Ordered/unordered, one/two-space, style-mapping, and no-invented-code tests.",
+      "portability": "Portable mechanical duplication; uncontracted output is blocked pending the BANA style/syntax."
+    },
+    {
+      "id": "dx-exercise-levels-and-block-protection",
+      "name": "BANA exercise levels, fill indicators, and block protection",
+      "status": "missing",
+      "phase": 2,
+      "priority": "high",
+      "sources": [
+        "bana:29-30",
+        "officeUI:onAction",
+        "dotm:static-strings",
+        "upstream:LPandBrlMacros.bas:3052-3663"
+      ],
+      "current": "Only the LP List/List 2 exercise filter exists.",
+      "gap": "The BANA guide describes Exercise1/Exercise2, UEB/EBAE fill indicators, Level 2 leading indicators, tab/underscore replacement, and block protection. DOTM strings include [[*kps*]] and [[*kpe*]], but exact use needs verification. Upstream VBA names Exercise1, Exercise2, Ex2Nemeth2, [[*kps*]], and [[*kpe*]] explicitly.",
+      "work": [
+        "Add a separate DX exercise filter/module with explicit groups and validated UEB/EBAE options.",
+        "Use block-protection syntax only after authoritative BANA/DBT verification and expert review.",
+        "Use the upstream exercise style/code names as test fixtures, subject to authoritative BANA/DBT and license review."
+      ],
+      "dependencies": [
+        "selected-cleanup-scope",
+        "Official BANA template and style definitions"
+      ],
+      "tests": "Level/mixed/variable-answer fixtures, UEB/EBAE indicators, and verified block-protection tests.",
+      "portability": "Text styles are portable; exact braille codes/page protection require authoritative validation."
+    },
+    {
+      "id": "foreign-language-style-and-reset",
+      "name": "Foreign-language preservation, styling, and reset",
+      "status": "missing",
+      "phase": 3,
+      "priority": "high",
+      "sources": [
+        "bana:17-19",
+        "bana:27",
+        "officeUI:onAction",
+        "dotm:static-strings"
+      ],
+      "current": "No foreign-language style/reset filter exists; Pandoc can retain language metadata on spans.",
+      "gap": "The guide describes preserving OCR/Word tags and applying French, German, Latin, Italian, and Spanish BANA styles. DOTM names Dx_Add_Color_To_Foreign_Language_Words and related workers, but exact styles are not supplied.",
+      "work": [
+        "Preserve existing language attributes and add an explicit marked-span filter/reset.",
+        "Obtain official BANA style names/colors; do not invent language switches or visual styles."
+      ],
+      "dependencies": [
+        "Official BANA template and style definitions"
+      ],
+      "tests": "Language/reset fixtures, attribute preservation, and dependency-error tests.",
+      "portability": "Existing metadata is portable; OCR, Word/SWIFT tags, and DBT integration are external."
+    },
+    {
+      "id": "table-readability-conversions",
+      "name": "Table readability conversions",
+      "status": "missing",
+      "phase": 3,
+      "priority": "high",
+      "sources": [
+        "lp:62",
+        "officeUI:onAction",
+        "dotm:table-forms"
+      ],
+      "current": "Templates make tables full width/striped, but no table-to-list, rotation, pseudo-column, or real-column conversion exists.",
+      "gap": "DOTM forms/strings identify list conversion, transposition, header setup, blank-cell handling, pseudo/real columns, rotation, and transcriber notes; these are leads requiring safe structural mappings.",
+      "work": [
+        "Implement safe AST conversions for unambiguous simple tables, starting with list conversion/transposition.",
+        "Define separate DOCX/ODT/LaTeX mappings for pseudo/real columns and preserve headers/cells or warn."
+      ],
+      "dependencies": [
+        "template-media-page-settings",
+        "vista-type-style-catalog"
+      ],
+      "tests": "Simple/nested/merged/header table fixtures, structural checks, and unsupported-table warnings.",
+      "portability": "Partial and format-dependent; complex Word layout needs source/output-specific handling."
+    },
+    {
+      "id": "table-border-and-color-schemes",
+      "name": "Table border weights and media-aware color schemes",
+      "status": "partial",
+      "phase": 3,
+      "priority": "high",
+      "sources": [
+        "lp:63-65",
+        "dotx:styles.xml",
+        "dotm:table-forms"
+      ],
+      "current": "DOCX/ODT/LaTeX templates provide full-width striped tables and a small color set.",
+      "gap": "DOTX defines Yellow on White Paper, Yellow on Black Screen, and Gray Scale table styles with specific borders/fills; dynamic border weights and the guide’s media schemes are not implemented.",
+      "work": [
+        "Add validated border-weight and color-scheme settings to theme/GUI.",
+        "Generate supported table styles and coordinate them with screen background; retain print warnings."
+      ],
+      "dependencies": [
+        "template-media-page-settings",
+        "screen-background-and-contrast-theme"
+      ],
+      "tests": "Border tests at font boundaries, DOCX/ODT/LaTeX scheme checks, and contrast/print-warning tests.",
+      "portability": "Portable theme settings with format-specific visual verification."
+    },
+    {
+      "id": "toc-source-pages-and-color-bars",
+      "name": "Source-page TOC styles and color-bar alternative",
+      "status": "missing",
+      "phase": 3,
+      "priority": "medium",
+      "sources": [
+        "lp:39",
+        "lp:62",
+        "dotx:styles.xml",
+        "dotm:toc-forms"
+      ],
+      "current": "LaTeX can generate a standard output-page TOC, but no VistaType source-print-page TOC or color-bar substitute exists.",
+      "gap": "DOTX has TOC1–TOC5 with right dot leaders; DOTM names TOC formatting/color-bar workers. Source-page and physical-page semantics must remain distinct.",
+      "work": [
+        "Define explicit source-reference TOC entries and supported TOC/leader/color-bar mappings.",
+        "Provide an accessible non-color alternative and keep automatic output TOCs separate."
+      ],
+      "dependencies": [
+        "reference-page-classification",
+        "reference-page-format-preservation",
+        "vista-type-style-catalog"
+      ],
+      "tests": "Source/output page fixtures, leader/color-bar mapping, and non-color fallback tests.",
+      "portability": "Partial and format-dependent; visual parity needs output review."
+    },
+    {
+      "id": "screen-background-and-contrast-theme",
+      "name": "Screen background and contrast theme",
+      "status": "missing",
+      "phase": 3,
+      "priority": "high",
+      "sources": [
+        "lp:65",
+        "dotm:background-form",
+        "dotx:styles.xml"
+      ],
+      "current": "The theme defines text/accent colors but no reversible screen background mode or coordinated contrast validation.",
+      "gap": "The guide and DOTM forms describe black/white screen backgrounds; DOTX also has inverted Para/Words styles.",
+      "work": [
+        "Add an explicit screen-background theme/GUI setting with contrast checks.",
+        "Map supported HTML/DOCX/ODT/LaTeX output and warn against dark print backgrounds."
+      ],
+      "dependencies": [
+        "template-media-page-settings"
+      ],
+      "tests": "Contrast, theme mapping, invalid-color, and print-warning tests.",
+      "portability": "Portable for supported themes; Word screen rendering is not controlled by Lua."
+    },
+    {
+      "id": "picture-size-alignment-inline",
+      "name": "Picture size, alignment, aspect ratio, and inline normalization",
+      "status": "partial",
+      "phase": 3,
+      "priority": "medium",
+      "sources": [
+        "lp:46-47",
+        "lp:66",
+        "officeUI:onAction",
+        "dotm:picture-forms"
+      ],
+      "current": "Ordinary Pandoc images are inline and templates retain alt text/caption styling; no general resize/alignment filter exists.",
+      "gap": "DOTM forms/strings identify selected/ranged/all resizing, fit-to-page, inline conversion, aspect-ratio locking, and center/left alignment; anchored Word objects are not reliably in the AST.",
+      "work": [
+        "Add opt-in Image attribute transforms for scale, max width, alignment, and aspect ratio where supported.",
+        "Normalize ordinary inline images and use source-format/manual handling for anchored objects."
+      ],
+      "dependencies": [
+        "template-media-page-settings"
+      ],
+      "tests": "Scale/max-width/alignment/aspect-ratio/alt-text tests and anchored-object warnings.",
+      "portability": "Ordinary AST images are portable; anchored Word objects require external handling."
+    },
+    {
+      "id": "picture-color-grayscale",
+      "name": "Picture color and grayscale conversion",
+      "status": "missing",
+      "phase": 3,
+      "priority": "medium",
+      "sources": [
+        "lp:29",
+        "lp:66",
+        "officeUI:onAction",
+        "dotm:picture-forms"
+      ],
+      "current": "No image decoding, recoloring, or grayscale conversion exists.",
+      "gap": "The guide and DOTM forms describe selected/ranged/all color changes; this requires image binaries rather than AST text alone.",
+      "work": [
+        "If required, add an explicitly approved external image preprocessor with scoped file handling.",
+        "Keep Lua limited to marking/reporting images and preserve originals and alt text."
+      ],
+      "dependencies": [
+        "picture-size-alignment-inline",
+        "Approved imaging dependency and security review"
+      ],
+      "tests": "Color/grayscale/transparency/chart fixtures, file-safety, original-preservation, and alt-text tests.",
+      "portability": "Not implementable as a pure Pandoc Lua text filter; external preprocessing is required."
+    },
+    {
+      "id": "image-description-caption-styles",
+      "name": "Image description and caption style semantics",
+      "status": "partial",
+      "phase": 2,
+      "priority": "medium",
+      "sources": [
+        "lp:36-37",
+        "dotx:styles.xml"
+      ],
+      "current": "Templates retain alternative text and apply yellow to caption/description paragraphs.",
+      "gap": "The guide’s Box Red semantics and Image Description/Image Text labels are not separately implemented; color alone is insufficient.",
+      "work": [
+        "Add explicit caption, image-description, and image-text roles to the style catalog and AST mapping.",
+        "Preserve alt text and provide non-color labels; document Word box limitations."
+      ],
+      "dependencies": [
+        "vista-type-style-catalog"
+      ],
+      "tests": "Role/alt-text/non-color-label fixtures and DOCX/ODT/LaTeX style checks.",
+      "portability": "Semantic roles are portable; exact Word box appearance is format-dependent."
+    },
+    {
+      "id": "daisy-nimas-xml-coverage",
+      "name": "DAISY/NIMAS XML format coverage",
+      "status": "partial",
+      "phase": 3,
+      "priority": "medium",
+      "sources": [
+        "lp:67",
+        "bana:32",
+        "dotm:daisy-form"
+      ],
+      "current": "The dn_tools module tags selected pagenum text/value attributes with regex and reflows hard-wrapped text.",
+      "gap": "No representative DAISY/NIMAS fixtures or parser-based validation exist; namespaces, attributes, nested content, and malformed XML may be missed.",
+      "work": [
+        "Add representative fixtures and define supported XML forms.",
+        "Use a real XML parser externally if needed, or constrain/validate the Lua transformation and report unsupported XML."
+      ],
+      "dependencies": [
+        "reference-page-classification"
+      ],
+      "tests": "Namespaced/attribute/malformed/unsupported XML and text-reflow tests.",
+      "portability": "Partial; robust XML parsing is better handled outside pure Lua text filtering."
+    },
+    {
+      "id": "license-and-provenance-review",
+      "name": "Upstream license and source provenance review",
+      "status": "missing",
+      "phase": 1,
+      "priority": "high",
+      "sources": [
+        "upstream:LICENSE",
+        "upstream:src/vba/LPandBrlMacros.bas:1-16"
+      ],
+      "current": "The current README contains an older permission quotation and no project license file; upstream is now publicly available with full source.",
+      "gap": "Upstream is GPL-licensed. Close translation, adaptation, or distribution may create license and notice obligations that a behavioral plan must address.",
+      "work": [
+        "Record the upstream commit and license and review obligations before copying or closely translating code.",
+        "Choose and document the project license/provenance; do not copy VBA verbatim as part of this planning task."
+      ],
+      "dependencies": [],
+      "tests": "License/provenance review is recorded before implementation or distribution.",
+      "portability": "Planning/legal gate, not a Lua function."
+    },
+    {
+      "id": "selection-export-import",
+      "name": "Explicit selection export and import fragments",
+      "status": "missing",
+      "phase": 2,
+      "priority": "medium",
+      "sources": [
+        "upstream:src/ribbon/Word.officeUI",
+        "upstream:src/vba/LPandBrlMacros.bas"
+      ],
+      "current": "The GUI accepts Markdown input but has no LP/DX selection-fragment exchange format.",
+      "gap": "Upstream adds LP and DX export-selection-to-new-document and import-exported-selection commands. Word clipboard and new-document UI are not portable, but an explicit fragment workflow can be.",
+      "work": [
+        "Define a versioned JSON or Markdown AST-fragment format for explicit selections.",
+        "Implement import/export helpers and GUI actions with round-trip tests; do not use the system clipboard."
+      ],
+      "dependencies": [
+        "selected-cleanup-scope"
+      ],
+      "tests": "LP/DX fragment round trips, formatting/alt-text preservation, and malformed-input tests.",
+      "portability": "Portable explicit fragments; Word selection and new-document UI are excluded."
+    },
+    {
+      "id": "prodnote-transcriber-notes",
+      "name": "Prodnote and transcriber-note tools",
+      "status": "missing",
+      "phase": 2,
+      "priority": "high",
+      "sources": [
+        "upstream:src/vba/LPandBrlMacros.bas:12442-12690",
+        "upstream:src/vba/LPandBrlMacros.bas:17136"
+      ],
+      "current": "No Prodnote/TranscriberNote style mapping, deletion, visibility, or restyle tools exist.",
+      "gap": "Upstream adds Prodnote tagging/deletion/visibility, DX Prodnote-to-TranscriberNote conversion, and table transcriber notes. The required LP/BANA style definitions are not supplied.",
+      "work": [
+        "Add explicit Prodnote and TranscriberNote roles to the style catalog and AST filters.",
+        "Implement body/table delete and restyle operations with GUI confirmation and missing-style errors; obtain official styles first."
+      ],
+      "dependencies": [
+        "vista-type-style-catalog",
+        "Official BANA/LP style definitions"
+      ],
+      "tests": "Body/table Prodnote fixtures, delete/restyle, missing-style errors, and confirmation tests.",
+      "portability": "Style-based portions are portable; Word style-pane and confirmation UI are excluded."
+    },
+    {
+      "id": "daisy-nimas-import-workflow",
+      "name": "DAISY/NIMAS XML import workflow",
+      "status": "missing",
+      "phase": 3,
+      "priority": "high",
+      "sources": [
+        "upstream:src/vba/LPandBrlMacros.bas:13286-13320",
+        "upstream:src/vba/LPandBrlMacros.bas:16769",
+        "upstream:src/forms/DN_Auto_Or_Manual_Form.frm"
+      ],
+      "current": "dn_tools only tags XML page numbers and reflows hard-wrapped text; there is no XML-to-document import pipeline.",
+      "gap": "Upstream adds DN_Menu_Starter, auto/manual and XML-type choices, XML-to-Word/HTML import, Prodnote handling, and image embedding.",
+      "work": [
+        "Define a Pandoc-friendly XML-to-AST/Markdown importer with explicit DAISY/NIMAS type options.",
+        "Preserve Prodnotes, images, tables, and page tags; report unsupported structures and keep Word folder/document UI external."
+      ],
+      "dependencies": [
+        "daisy-nimas-xml-coverage",
+        "prodnote-transcriber-notes"
+      ],
+      "tests": "Representative DAISY/NIMAS samples, Prodnotes/tables/images, malformed XML, and import round trips.",
+      "portability": "Portable importer core; Word document creation, folder picking, and image embedding are external."
+    },
+    {
+      "id": "nemeth-math-tools",
+      "name": "Nemeth and incomplete-equation tools",
+      "status": "missing",
+      "phase": 3,
+      "priority": "high",
+      "sources": [
+        "upstream:src/vba/LPandBrlMacros.bas:6209",
+        "upstream:src/vba/LPandBrlMacros.bas:891-1310",
+        "upstream:src/forms/Dx_MathSymbolsForm.frm"
+      ],
+      "current": "Only linear-text math compression and fraction encoding exist.",
+      "gap": "Upstream includes incomplete-equation question-mark handling, math-symbol forms, Nemeth reference/exercise styles, and DBT code styling; structured/Nemeth math is not implemented.",
+      "work": [
+        "Inventory the required Nemeth/math representation and style dependencies.",
+        "Implement only unambiguous text markers with expert-reviewed fixtures; keep MathType and structured math external."
+      ],
+      "dependencies": [
+        "math-selection-and-structure",
+        "Official BANA template and Nemeth style definitions"
+      ],
+      "tests": "Incomplete equations, math symbols, Nemeth reference/exercise styles, and structured-math exclusion tests.",
+      "portability": "Partial; Nemeth/DBT and MathType require authoritative external handling."
+    },
+    {
+      "id": "braille-bullet-list-tools",
+      "name": "BANA bullet and list formatting tools",
+      "status": "missing",
+      "phase": 2,
+      "priority": "medium",
+      "sources": [
+        "upstream:src/vba/LPandBrlMacros.bas:4185",
+        "upstream:src/vba/LPandBrlMacros.bas:6186",
+        "upstream:src/vba/LPandBrlMacros.bas:6322"
+      ],
+      "current": "Cleanup mentions automatic lists but has no dedicated BANA bullet creation/removal or square-bullet handling.",
+      "gap": "Upstream includes braille bullet creation/removal, square-bullet deletion, and box bullet/number cleanup.",
+      "work": [
+        "Define supported bullet/list AST mappings and translation-specific behavior.",
+        "Implement safe removal/conversion with content preservation; require BANA styles for creation."
+      ],
+      "dependencies": [
+        "dx-cleanup-completeness",
+        "Official BANA template and style definitions"
+      ],
+      "tests": "Ordered/unordered/square bullets, body/table lists, UEB/EBAE, and preservation tests.",
+      "portability": "Partial; exact braille bullet codes and styles require BANA/DBT verification."
+    },
+    {
+      "id": "accessible-font-coverage",
+      "name": "VistaTypeLP Sans and font coverage review",
+      "status": "missing",
+      "phase": 2,
+      "priority": "medium",
+      "sources": [
+        "upstream:README.md",
+        "upstream:docs/VistaTypeLP-Sans.md"
+      ],
+      "current": "The font catalog does not include VistaTypeLP Sans and has no coverage warnings.",
+      "gap": "Upstream bundles VistaTypeLP Sans under the SIL Open Font License with documented limitations: chess and Braille Patterns are absent, Arabic shaping is unsupported, Devanagari is supported, and metrics are wider than Tahoma.",
+      "work": [
+        "Evaluate font provenance and license before optional inclusion.",
+        "Add the font choice only with coverage/fallback warnings and layout tests; do not claim universal Unicode support."
+      ],
+      "dependencies": [
+        "license-and-provenance-review",
+        "template-media-page-settings"
+      ],
+      "tests": "Font license/provenance, coverage/fallback, line-width, and rendering tests.",
+      "portability": "Portable font/theme work; font files require license review."
+    },
+    {
+      "id": "additional-cleanup-workers",
+      "name": "Additional upstream cleanup worker transformations",
+      "status": "missing",
+      "phase": 1,
+      "priority": "medium",
+      "sources": [
+        "upstream:src/vba/LPandBrlMacros.bas"
+      ],
+      "current": "The current LP/DX cleanup filters cover only a subset of upstream worker operations.",
+      "gap": "Upstream also contains ordinal-number conversion, compact-fraction expansion, strong/bold normalization, underline-tab conversion, zero-width-space deletion, header/footer removal, white-text normalization, and reference-page/table spacing helpers.",
+      "work": [
+        "Classify each worker and implement safe AST equivalents where the representation is known.",
+        "Handle header/footer and table-object operations in output-specific preprocessors with preservation tests."
+      ],
+      "dependencies": [
+        "lp-cleanup-completeness",
+        "dx-cleanup-completeness",
+        "reference-page-format-preservation"
+      ],
+      "tests": "One fixture per worker, idempotence, and unsupported-structure warnings.",
+      "portability": "Partial; header/footer and table objects are output-specific."
+    }
+  ],
+  "not_portable": [
+    {
+      "id": "word-configuration",
+      "status": "not_portable",
+      "name": "Word application configuration presets",
+      "sources": [
+        "lp:26",
+        "bana:12-13",
+        "officeUI:onAction"
+      ],
+      "reason": "They change live Word options, AutoCorrect, view, and application state.",
+      "disposition": "Use document themes/reference documents and GUI presets; do not stub application-wide commands."
+    },
+    {
+      "id": "live-document-info",
+      "status": "not_portable",
+      "name": "Live Word document settings and Doc Info",
+      "sources": [
+        "lp:27",
+        "bana:13-33",
+        "officeUI:onAction"
+      ],
+      "reason": "The command reports active Word template/configuration/page/cursor context.",
+      "disposition": "A future static package report may describe generated files, but is not the literal macro."
+    },
+    {
+      "id": "word-ui",
+      "status": "not_portable",
+      "name": "Word editing, view, styles, and QAT interface commands",
+      "sources": [
+        "lp:27-31",
+        "bana:13-15",
+        "officeUI:built-in-controls"
+      ],
+      "reason": "Show/Hide, Language, Style, AutoFormat, AutoCorrect, Styles pane, views, and QAT customization are Word UI operations.",
+      "disposition": "Leave them to the host word processor; NiceGUI provides its own accessible controls."
+    },
+    {
+      "id": "cursor-workflows",
+      "status": "not_portable",
+      "name": "Literal cursor selection and confirmation workflows",
+      "sources": [
+        "lp:56-66",
+        "bana:20-31",
+        "dotm:cleanup-forms"
+      ],
+      "reason": "Manual tagging, selected cleanup, exercise/list/math/picture selection, and image confirmation depend on live Word state.",
+      "disposition": "Implement explicit-input, marked-AST, or GUI equivalents where safe; do not claim literal interaction parity."
+    },
+    {
+      "id": "word-validation-ui",
+      "status": "not_portable",
+      "name": "Word Navigation Pane and temporary-document validation",
+      "sources": [
+        "bana:23-25",
+        "dotm:validation-form"
+      ],
+      "reason": "These methods create Word navigation results and a temporary Word document.",
+      "disposition": "Use the planned structured validation report and accessible GUI text view."
+    },
+    {
+      "id": "bana-word-swift-dbt",
+      "status": "not_portable",
+      "name": "BANA Word template attachment, SWIFT, and DBT integration",
+      "sources": [
+        "bana:16-19",
+        "officeUI:onAction"
+      ],
+      "reason": "Template discovery/attachment, SWIFT synchronization, DBT selection, and stored translation state require Word/SWIFT/DBT.",
+      "disposition": "Require official BANA assets and an external DBT workflow; never simulate attachment or translation-state storage."
+    },
+    {
+      "id": "anchored-word-objects",
+      "status": "not_portable",
+      "name": "Anchored Word objects and live object formatting",
+      "sources": [
+        "lp:46-55",
+        "lp:66",
+        "bana:19-20"
+      ],
+      "reason": "Text boxes, frames, drop caps, anchored pictures, and some object properties are not reliably represented in Pandoc AST.",
+      "disposition": "Use source-format preprocessing with content-preservation tests or manual review; never silently discard objects."
+    },
+    {
+      "id": "literal-paragraph-toggles",
+      "status": "not_portable",
+      "name": "Literal Word paragraph toggle state",
+      "sources": [
+        "lp:28",
+        "bana:14-15",
+        "officeUI:onAction"
+      ],
+      "reason": "No-space, keep-with-next, move-to-next-page, and keep-lines-together toggle live Word paragraph properties.",
+      "disposition": "The style-equivalent gap item may provide explicit intents, but not the literal Word toggle."
+    },
+    {
+      "id": "original-help-downloads",
+      "status": "not_portable",
+      "name": "Original add-in video, practice-file, and version download dialogs",
+      "sources": [
+        "lp:68",
+        "bana:33",
+        "officeUI:onAction"
+      ],
+      "reason": "These dialogs open the original author’s external resources and installation/update information.",
+      "disposition": "Provide project-specific documentation links only; do not imply the original add-in can be updated here."
+    },
+    {
+      "id": "mathtype-integration",
+      "status": "not_portable",
+      "name": "MathType, EquatIO, and MathPix editor integration",
+      "sources": [
+        "lp:20-23",
+        "bana:9-11",
+        "dotm:customizations.xml"
+      ],
+      "reason": "Equation capture, MathType editing, field-code view, and MathML display are external application integrations.",
+      "disposition": "Keep linear-text math filters separate from structured equation editors and exclude structured math from unsafe compression."
+    }
+  ],
+  "command_map": {
+    "source": "reference-doc/Word.officeUI",
+    "unique_action_count": 45,
+    "actions": {
+      "DN_Add_PgNo_Tags_To_DAISY_or_NIMAS": [
+        "daisy-nimas-text-basic",
+        "daisy-nimas-xml-coverage"
+      ],
+      "DN_Remove_Para_Formatting_From_Text_Files": [
+        "daisy-nimas-text-basic"
+      ],
+      "Dx_About": [
+        "original-help-downloads"
+      ],
+      "Dx_Add_Color_To_Foreign_Language_Words": [
+        "foreign-language-style-and-reset"
+      ],
+      "Dx_Attach_BANA_Template": [
+        "bana-word-swift-dbt"
+      ],
+      "Dx_AutoTag_Page_Numbers": [
+        "dx-reference-basic",
+        "reference-page-classification"
+      ],
+      "Dx_Compress_Linear_Math": [
+        "linear-math-basic",
+        "math-selection-and-structure"
+      ],
+      "Dx_Embed_Ref_Pg_No": [
+        "bana-embedded-reference-pages"
+      ],
+      "Dx_File_Fix_Sequence": [
+        "dx-cleanup-completeness"
+      ],
+      "Dx_Format_Exercise_Lv_1_and_Lv_2": [
+        "dx-exercise-levels-and-block-protection"
+      ],
+      "Dx_Format_Tagged_Page_Numbers": [
+        "dx-reference-basic",
+        "reference-page-format-preservation"
+      ],
+      "Dx_Horz_List_To_Vertical": [
+        "horizontal-list-basic",
+        "horizontal-list-selection-and-sorting"
+      ],
+      "Dx_Manual_Tag_with_Dollar_pg": [
+        "manual-reference-page-tagging"
+      ],
+      "Dx_Ref_Pg_Number_Sequence_Menu": [
+        "reference-page-validation-report"
+      ],
+      "Dx_Selected_File_CleanUp": [
+        "selected-cleanup-scope",
+        "dx-cleanup-completeness"
+      ],
+      "Dx_Spelling_List": [
+        "dx-spelling-duplication",
+        "spelling-list-ordered-spacing-and-encoding"
+      ],
+      "Dx_Type_Dashes": [
+        "dx-character-tools-basic",
+        "fraction-selection-and-date-safety"
+      ],
+      "Dx_UnEmbed_Ref_Pg_No": [
+        "bana-embedded-reference-pages"
+      ],
+      "Dx_Video_Links": [
+        "original-help-downloads"
+      ],
+      "LP_Attach_LP_Template": [
+        "editable-template-baseline",
+        "template-media-page-settings"
+      ],
+      "Lp_About": [
+        "original-help-downloads"
+      ],
+      "Lp_AutoTag_Page_Numbers": [
+        "lp-reference-basic",
+        "reference-page-classification"
+      ],
+      "Lp_Compress_Linear_Math": [
+        "linear-math-basic",
+        "math-selection-and-structure"
+      ],
+      "Lp_File_Fix_Sequence": [
+        "lp-cleanup-completeness"
+      ],
+      "Lp_Format_Exercise_Lv_1_and_Lv_2": [
+        "lp-exercise-basic",
+        "lp-exercise-group-formatting"
+      ],
+      "Lp_Format_Page_Numbers": [
+        "lp-reference-basic",
+        "reference-page-format-preservation"
+      ],
+      "Lp_Horz_List_To_Vertical": [
+        "horizontal-list-basic",
+        "horizontal-list-selection-and-sorting"
+      ],
+      "Lp_Keep_With_Next_Para": [
+        "paragraph-layout-style-equivalents",
+        "literal-paragraph-toggles"
+      ],
+      "Lp_Manual_Tag_with_Dollar_pg": [
+        "manual-reference-page-tagging"
+      ],
+      "Lp_Picture_Color_Change_Menu": [
+        "picture-color-grayscale"
+      ],
+      "Lp_Picture_Tools_Menu_Starter": [
+        "screen-background-and-contrast-theme",
+        "picture-size-alignment-inline"
+      ],
+      "Lp_Selected_File_CleanUp": [
+        "selected-cleanup-scope",
+        "lp-cleanup-completeness"
+      ],
+      "Lp_Table_Tools": [
+        "table-readability-conversions",
+        "table-border-and-color-schemes",
+        "toc-source-pages-and-color-bars"
+      ],
+      "Lp_Toggle_Space_After_Current_Para": [
+        "paragraph-layout-style-equivalents",
+        "literal-paragraph-toggles"
+      ],
+      "Lp_Type_Fill_In_Line": [
+        "lp-exercise-basic",
+        "fill-in-line-right-margin"
+      ],
+      "Lp_Validate_Dollar_PG": [
+        "reference-page-validation-report"
+      ],
+      "Lp_Video_Links": [
+        "original-help-downloads"
+      ],
+      "Sh_Apply_Title_Case_Capitalization": [
+        "title-case"
+      ],
+      "Sh_Doc_Info": [
+        "live-document-info"
+      ],
+      "Sh_Keep_Lines_Of_Para_Together": [
+        "paragraph-layout-style-equivalents",
+        "literal-paragraph-toggles"
+      ],
+      "Sh_Move_Paragraph_To_Next_Page": [
+        "paragraph-layout-style-equivalents",
+        "literal-paragraph-toggles"
+      ],
+      "Sh_Show_Char_Val": [
+        "character-value-utility"
+      ],
+      "MS_Change_Word_Configuration_to_Braille": [
+        "word-configuration"
+      ],
+      "MS_Change_Word_Configuration_to_Large_Print": [
+        "word-configuration"
+      ],
+      "MS_Change_Word_Configuration_to_New_Install": [
+        "word-configuration"
+      ]
+    }
+  },
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Portable foundations, safety, and provenance",
+      "function_ids": [
+        "character-value-utility",
+        "selected-cleanup-scope",
+        "lp-cleanup-completeness",
+        "dx-cleanup-completeness",
+        "hyperlink-break-cleanup",
+        "paragraph-mark-scope-and-skip-code",
+        "reference-page-classification",
+        "reference-page-validation-report",
+        "math-selection-and-structure",
+        "fraction-selection-and-date-safety",
+        "license-and-provenance-review",
+        "additional-cleanup-workers"
+      ]
+    },
+    {
+      "phase": 2,
+      "name": "Core formatting, exercises, and template controls",
+      "function_ids": [
+        "template-media-page-settings",
+        "vista-type-style-catalog",
+        "paragraph-layout-style-equivalents",
+        "manual-reference-page-tagging",
+        "reference-page-format-preservation",
+        "lp-exercise-group-formatting",
+        "fill-in-line-right-margin",
+        "horizontal-list-selection-and-sorting",
+        "spelling-list-ordered-spacing-and-encoding",
+        "dx-exercise-levels-and-block-protection",
+        "image-description-caption-styles",
+        "selection-export-import",
+        "prodnote-transcriber-notes",
+        "braille-bullet-list-tools",
+        "accessible-font-coverage"
+      ]
+    },
+    {
+      "phase": 3,
+      "name": "BANA assets, tables, pictures, and media",
+      "function_ids": [
+        "bana-embedded-reference-pages",
+        "foreign-language-style-and-reset",
+        "table-readability-conversions",
+        "table-border-and-color-schemes",
+        "toc-source-pages-and-color-bars",
+        "screen-background-and-contrast-theme",
+        "picture-size-alignment-inline",
+        "picture-color-grayscale",
+        "daisy-nimas-xml-coverage",
+        "daisy-nimas-import-workflow",
+        "nemeth-math-tools"
+      ]
+    }
+  ],
+  "completion_criteria": [
+    "Every one of the 45 officeUI callbacks has a disposition in command_map.",
+    "Each actionable item has sources, dependencies, tests, and a portability statement before implementation begins.",
+    "No item is complete until its tests and output-format review pass.",
+    "BANA/DBT output receives expert review and uses only authoritative syntax and styles.",
+    "Word-only operations remain host-application workflows rather than no-op Lua functions.",
+    "Every one of the 44 upstream ribbon callbacks has a disposition in upstream_command_map.",
+    "The upstream GPL/source-provenance review is completed before close translation or distribution.",
+    "The full upstream VBA procedure inventory is used to classify any worker not already grouped by an implementation item."
+  ],
+  "upstream_source": {
+    "url": "https://github.com/jerrywhittaker/vistatype-lp",
+    "commit": "63e142d941d44ff2e9e18bf67e60ab92b38f11cd",
+    "default_branch": "main",
+    "license": "GNU GPL v3 repository license; VBA header says version 3 or later",
+    "behavior_reference_files": [
+      "src/vba/LPandBrlMacros.bas",
+      "src/vba/RibbonCallbacks.bas",
+      "src/forms/",
+      "src/ribbon/Word.officeUI",
+      "docs/VistaTypeLP-Sans.md"
+    ],
+    "vba_procedure_count": 218,
+    "upstream_ribbon_callback_count": 44,
+    "version_note": "This upstream main is newer than the uploaded DOTM/officeUI assets. The two command inventories are intentionally separate.",
+    "callbacks_added_relative_to_uploaded_assets": [
+      "DN_Menu_Starter",
+      "Dx_ExportSelectionToNewFile",
+      "Dx_Import_Exported_Selection_File",
+      "Lp_Attach_Lp_Template",
+      "Lp_Export_Selection_To_NewFile",
+      "Lp_Import_Exported_Selection_File"
+    ],
+    "callbacks_absent_relative_to_uploaded_assets": [
+      "DN_Add_PgNo_Tags_To_DAISY_or_NIMAS",
+      "LP_Attach_LP_Template",
+      "Lp_Picture_Color_Change_Menu",
+      "MS_Change_Word_Configuration_to_Braille",
+      "MS_Change_Word_Configuration_to_Large_Print",
+      "MS_Change_Word_Configuration_to_New_Install",
+      "Sh_Show_Char_Val"
+    ],
+    "use_constraint": "Behavioral reference only. No VBA was executed or copied. Review GPL/source-provenance obligations before close translation, adaptation, or distribution."
+  },
+  "upstream_command_map": {
+    "source": "https://github.com/jerrywhittaker/vistatype-lp/src/ribbon/Word.officeUI at 63e142d9",
+    "unique_action_count": 44,
+    "actions": {
+      "DN_Menu_Starter": [
+        "daisy-nimas-import-workflow"
+      ],
+      "DN_Remove_Para_Formatting_From_Text_Files": [
+        "daisy-nimas-text-basic"
+      ],
+      "Dx_About": [
+        "original-help-downloads"
+      ],
+      "Dx_Add_Color_To_Foreign_Language_Words": [
+        "foreign-language-style-and-reset"
+      ],
+      "Dx_Attach_BANA_Template": [
+        "bana-word-swift-dbt"
+      ],
+      "Dx_AutoTag_Page_Numbers": [
+        "dx-reference-basic",
+        "reference-page-classification"
+      ],
+      "Dx_Compress_Linear_Math": [
+        "linear-math-basic",
+        "math-selection-and-structure"
+      ],
+      "Dx_Embed_Ref_Pg_No": [
+        "bana-embedded-reference-pages"
+      ],
+      "Dx_ExportSelectionToNewFile": [
+        "selection-export-import"
+      ],
+      "Dx_File_Fix_Sequence": [
+        "dx-cleanup-completeness"
+      ],
+      "Dx_Format_Exercise_Lv_1_and_Lv_2": [
+        "dx-exercise-levels-and-block-protection"
+      ],
+      "Dx_Format_Tagged_Page_Numbers": [
+        "dx-reference-basic",
+        "reference-page-format-preservation"
+      ],
+      "Dx_Horz_List_To_Vertical": [
+        "horizontal-list-basic",
+        "horizontal-list-selection-and-sorting"
+      ],
+      "Dx_Import_Exported_Selection_File": [
+        "selection-export-import"
+      ],
+      "Dx_Manual_Tag_with_Dollar_pg": [
+        "manual-reference-page-tagging"
+      ],
+      "Dx_Ref_Pg_Number_Sequence_Menu": [
+        "reference-page-validation-report"
+      ],
+      "Dx_Selected_File_CleanUp": [
+        "selected-cleanup-scope",
+        "dx-cleanup-completeness"
+      ],
+      "Dx_Spelling_List": [
+        "dx-spelling-duplication",
+        "spelling-list-ordered-spacing-and-encoding"
+      ],
+      "Dx_Type_Dashes": [
+        "dx-character-tools-basic",
+        "fraction-selection-and-date-safety"
+      ],
+      "Dx_UnEmbed_Ref_Pg_No": [
+        "bana-embedded-reference-pages"
+      ],
+      "Dx_Video_Links": [
+        "original-help-downloads"
+      ],
+      "Lp_About": [
+        "original-help-downloads"
+      ],
+      "Lp_Attach_Lp_Template": [
+        "editable-template-baseline",
+        "template-media-page-settings"
+      ],
+      "Lp_AutoTag_Page_Numbers": [
+        "lp-reference-basic",
+        "reference-page-classification"
+      ],
+      "Lp_Compress_Linear_Math": [
+        "linear-math-basic",
+        "math-selection-and-structure"
+      ],
+      "Lp_Export_Selection_To_NewFile": [
+        "selection-export-import"
+      ],
+      "Lp_File_Fix_Sequence": [
+        "lp-cleanup-completeness"
+      ],
+      "Lp_Format_Exercise_Lv_1_and_Lv_2": [
+        "lp-exercise-basic",
+        "lp-exercise-group-formatting"
+      ],
+      "Lp_Format_Page_Numbers": [
+        "lp-reference-basic",
+        "reference-page-format-preservation"
+      ],
+      "Lp_Horz_List_To_Vertical": [
+        "horizontal-list-basic",
+        "horizontal-list-selection-and-sorting"
+      ],
+      "Lp_Import_Exported_Selection_File": [
+        "selection-export-import"
+      ],
+      "Lp_Keep_With_Next_Para": [
+        "paragraph-layout-style-equivalents",
+        "literal-paragraph-toggles"
+      ],
+      "Lp_Manual_Tag_with_Dollar_pg": [
+        "manual-reference-page-tagging"
+      ],
+      "Lp_Picture_Tools_Menu_Starter": [
+        "screen-background-and-contrast-theme",
+        "picture-size-alignment-inline"
+      ],
+      "Lp_Selected_File_CleanUp": [
+        "selected-cleanup-scope",
+        "lp-cleanup-completeness"
+      ],
+      "Lp_Table_Tools": [
+        "table-readability-conversions",
+        "table-border-and-color-schemes",
+        "toc-source-pages-and-color-bars"
+      ],
+      "Lp_Toggle_Space_After_Current_Para": [
+        "paragraph-layout-style-equivalents",
+        "literal-paragraph-toggles"
+      ],
+      "Lp_Type_Fill_In_Line": [
+        "lp-exercise-basic",
+        "fill-in-line-right-margin"
+      ],
+      "Lp_Validate_Dollar_PG": [
+        "reference-page-validation-report"
+      ],
+      "Lp_Video_Links": [
+        "original-help-downloads"
+      ],
+      "Sh_Apply_Title_Case_Capitalization": [
+        "title-case"
+      ],
+      "Sh_Doc_Info": [
+        "live-document-info"
+      ],
+      "Sh_Keep_Lines_Of_Para_Together": [
+        "paragraph-layout-style-equivalents",
+        "literal-paragraph-toggles"
+      ],
+      "Sh_Move_Paragraph_To_Next_Page": [
+        "paragraph-layout-style-equivalents",
+        "literal-paragraph-toggles"
+      ]
+    }
+  }
+}
