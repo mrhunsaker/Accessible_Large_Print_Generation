@@ -3,10 +3,9 @@
 [![Tests](https://img.shields.io/github/actions/workflow/status/mrhunsaker/LargePrintText_LuaSystem/tests.yml?branch=master&label=tests)](https://github.com/mrhunsaker/LargePrintText_LuaSystem/actions/workflows/tests.yml)
 [![Documentation](https://img.shields.io/github/actions/workflow/status/mrhunsaker/LargePrintText_LuaSystem/docs.yml?branch=master&label=docs)](https://github.com/mrhunsaker/LargePrintText_LuaSystem/actions/workflows/docs.yml)
 [![Docs: Zensical + Catppuccin](https://img.shields.io/badge/Docs-Zensical%20%2B%20Catppuccin-CBA6F7?logo=materialformkdocs&logoColor=white)](https://mrhunsaker.github.io/LargePrintText_LuaSystem/)
-[![Pandoc](https://img.shields.io/badge/Pandoc-%E2%89%A5%202.19-2E8B57)](https://pandoc.org/)
+[![Pandoc](https://img.shields.io/github/v/release/jgm/pandoc?label=Pandoc&color=2E8B57)](https://github.com/jgm/pandoc/releases/latest)
 [![Lua filters](https://img.shields.io/badge/Lua-Pandoc%20filters-2C2D72)](https://pandoc.org/lua-filters/)
-[![NiceGUI](https://img.shields.io/badge/NiceGUI-2.24.2-1E66F5)](https://nicegui.io/)
-[![uv](https://img.shields.io/badge/runs%20with-uv-de5a76?logo=uv)](https://docs.astral.sh/uv/)
+[![NiceGUI](https://img.shields.io/badge/NiceGUI-3.19.0-1E66F5)](https://nicegui.io/)
 [![Catppuccin Latte](https://img.shields.io/badge/Catppuccin-Latte-8839EF)](https://catppuccin.com/)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![uv](https://img.shields.io/badge/uv-locked%20dependencies-de5a76?logo=uv)](https://docs.astral.sh/uv/)
@@ -28,13 +27,15 @@ Lua modules under `pandoc/`.
 
 ## Requirements
 
-- Pandoc 2.19 or newer with Lua filter support (`pandoc --version` should
-  include `+lua`).
+- [Pandoc 3.15 or newer](https://pandoc.org/install.html) with Lua filter
+  support (`pandoc --version` should include `+lua`). CI installs Pandoc 3.15.
 - `reference-doc/LargePrintTemplate-reference.odt`, which is checked in and
   does not need to be rebuilt for normal use.
-- Python 3.9–3.13 for the optional local GUI and its tests (a GUI dependency
-  is not yet compatible with Python 3.14).
-- NiceGUI 2.24.2, pinned in `requirements-gui.txt`, for the local interface.
+- Python 3.10+ for the optional local GUI and its tests (CI uses Python 3.12;
+  see `pyproject.toml` for the declared `>=3.10,<4` range).
+- [uv](https://docs.astral.sh/uv/) for reproducible Python environments.
+- NiceGUI 3.19.0, pinned in `pyproject.toml` and `uv.lock`, for the local
+  interface.
 
 The conversion pipeline itself needs only Pandoc and Lua. The GUI additionally
 uses NiceGUI; no word-processor macro runtime or Microsoft Word is needed.

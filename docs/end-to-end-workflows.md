@@ -10,7 +10,8 @@ as the command-line workflow below.
 
 ## Convert DOCX or Markdown to ODT
 
-Prerequisites are Pandoc with Lua support and the checked-in
+Prerequisites are [Pandoc 3.15 or newer](https://pandoc.org/install.html)
+with Lua support and the checked-in
 `reference-doc/LargePrintTemplate-reference.odt`.
 
 ```sh
